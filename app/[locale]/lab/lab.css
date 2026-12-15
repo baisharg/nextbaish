@@ -181,7 +181,8 @@ html[data-threads="sections"] .timeline-background {
 
 .lab-lede {
   margin-top: 1.5rem;
-  max-width: 36ch;
+  /* 36ch in TT Hoves (0.65em per zero). Keep the measure during font swap. */
+  max-width: 23.4em;
   font-size: clamp(1.15rem, 1.6vw, 1.35rem);
   line-height: 1.45;
   color: var(--lab-ink-2);

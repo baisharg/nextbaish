@@ -143,6 +143,23 @@
   opacity: 0;
 }
 
+/* Render the initials from first paint on phones. Override the inline
+ * expanded widths used for the scroll transition on wider screens. */
+@media (width < 480px) {
+  .logo-container {
+    transform: scale(0.85);
+  }
+
+  .title-words {
+    letter-spacing: 0.05em;
+  }
+
+  .title-words [data-hide-on-collapse="true"] {
+    max-width: 0 !important;
+    opacity: 0;
+  }
+}
+
 .header-nav {
   position: relative;
   gap: 0.15rem;

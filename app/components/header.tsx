@@ -69,7 +69,6 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [hasMenuBeenOpened, setHasMenuBeenOpened] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [isNarrow, setIsNarrow] = useState(false);
   const [isCramped, setIsCramped] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -115,28 +114,22 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [scrolled]);
 
-  // Measure widths once on locale change only - use layout effect to prevent CLS
+  // scrollWidth includes the letters hidden by the compact mobile layout.
+  // Remeasure when the title font changes size or finishes loading.
   useIsomorphicLayoutEffect(() => {
-    const widths = restRefs.current.map((element) => element?.offsetWidth ?? 0);
-    setRestWidths(widths);
-    const leading = firstRefs.current.map(
-      (element) => element?.offsetWidth ?? 0,
-    );
-    setFirstWidths(leading);
-  }, [locale]);
-
-  // RAF-throttled resize handler for isNarrow
-  useEffect(() => {
-    const checkWidth = () => {
-      setIsNarrow(window.innerWidth < 480);
+    const measure = () => {
+      setRestWidths(restRefs.current.map((el) => el?.scrollWidth ?? 0));
+      setFirstWidths(firstRefs.current.map((el) => el?.scrollWidth ?? 0));
     };
-
-    const throttledCheck = rafThrottle(checkWidth);
-
-    checkWidth();
-    window.addEventListener("resize", throttledCheck, { passive: true });
-    return () => window.removeEventListener("resize", throttledCheck);
-  }, []);
+    const largeTitle = window.matchMedia("(min-width: 40rem)");
+    measure();
+    largeTitle.addEventListener("change", measure);
+    document.fonts.addEventListener("loadingdone", measure);
+    return () => {
+      largeTitle.removeEventListener("change", measure);
+      document.fonts.removeEventListener("loadingdone", measure);
+    };
+  }, [locale]);
 
   // RAF-throttled ResizeObserver for overflow detection
   useEffect(() => {
@@ -224,7 +217,7 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
           >
             <div
               className="logo-container w-10 h-10 flex-shrink-0"
-              data-collapsed={scrolled || isNarrow || isCramped}
+              data-collapsed={scrolled || isCramped}
             >
               <Image
                 src="/images/logo.svg"
@@ -248,13 +241,13 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
             >
               <div
                 className="title-words flex items-center font-semibold text-base sm:text-lg"
-                data-collapsed={scrolled || isNarrow || isCramped}
+                data-collapsed={scrolled || isCramped}
               >
                 {TITLE_WORDS.map((word, index) => {
                   const rest = word.slice(1);
                   const measuredWidth = restWidths[index];
                   const firstWidth = firstWidths[index];
-                  const shouldCollapse = scrolled || isNarrow || isCramped;
+                  const shouldCollapse = scrolled || isCramped;
                   const hideFirstOnCollapse = word === "AI";
                   const collapseRest = shouldCollapse && word !== "AI";
 
@@ -283,6 +276,7 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
                           restRefs.current[index] = node;
                         }}
                         className={`title-word-rest title-word-rest-${index} inline-block overflow-hidden`}
+                        data-hide-on-collapse={!hideFirstOnCollapse}
                         data-collapsed={collapseRest}
                         style={{
                           maxWidth: collapseRest

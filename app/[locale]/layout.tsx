@@ -21,7 +21,7 @@ const sourceSerif = Source_Serif_4({
   weight: ["400", "500", "600", "700"],
   style: "normal",
   preload: true, // Preload since it's used for all headings (LCP element)
-  fallback: ["Georgia", "Times New Roman", "serif"],
+  fallback: ["BAISH Serif Fallback", "Georgia", "Times New Roman", "serif"],
 });
 
 const ttHovesPro = localFont({
