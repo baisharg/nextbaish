@@ -34,7 +34,7 @@ export type TeamMember = {
   id: TeamMemberId;
   name: string;
   group: TeamGroup;
-  /** Path under /public, e.g. "/images/team/eitan-new.png". */
+  /** Path under /public, e.g. "/images/team/rocio-monjes.jpg". */
   photo?: string;
   links?: TeamLinks;
   /** Set when the person is part of BAISH Labs, the research arm. */
@@ -78,7 +78,7 @@ export const TEAM: TeamMember[] = [
     id: "rocio-monjes",
     name: "Rocío Monjes",
     group: "leads",
-    photo: "/images/team/rocio-monjes.png",
+    photo: "/images/team/rocio-monjes.jpg",
     links: {
       linkedin: "https://www.linkedin.com/in/rocio-pilar-monjes-/",
     },
@@ -138,15 +138,6 @@ export const TEAM: TeamMember[] = [
     },
   },
   {
-    id: "juan-charovsky",
-    name: "Juan Charovsky",
-    group: "team",
-    photo: "/images/team/juan-charovsky.jpg",
-    links: {
-      linkedin: "https://www.linkedin.com/in/jcharovsky/",
-    },
-  },
-  {
     id: "santiago-nunez-rimedio",
     name: "Santiago Nuñez Rimedio",
     group: "team",
@@ -168,6 +159,7 @@ export const TEAM: TeamMember[] = [
     id: "maria-borrell",
     name: "María Borrell",
     group: "team",
+    photo: "/images/team/maria-borrell.jpg",
     links: {
       linkedin: "https://www.linkedin.com/in/mar%C3%ADa-b-832431277/",
     },
@@ -176,6 +168,7 @@ export const TEAM: TeamMember[] = [
     id: "damian-barjau-mateu",
     name: "Damián Barjau Mateu",
     group: "team",
+    photo: "/images/team/damian-barjau-mateu.jpg",
     links: {
       linkedin:
         "https://www.linkedin.com/in/dami%C3%A1n-barjau-mateu-97409a230/",
@@ -209,19 +202,13 @@ export const TEAM: TeamMember[] = [
     id: "trinidad-reynoso",
     name: "Trinidad Reynoso",
     group: "team",
+    photo: "/images/team/trinidad-reynoso.jpg",
   },
-  {
-    id: "malena-cocozzella",
-    name: "Malena Cocozzella",
-    group: "team",
-    photo: "/images/team/malena-cocozzella.jpg",
-  },
-
   {
     id: "eitan-sprejer",
     name: "Eitán Sprejer",
     group: "team",
-    photo: "/images/team/eitan-new.png",
+    photo: "/images/team/eitan-sprejer.jpg",
     links: {
       github: "https://github.com/Eitan-Sprejer",
       linkedin: "https://www.linkedin.com/in/eitan-sprejer-574380204/",
@@ -242,7 +229,7 @@ export const TEAM: TeamMember[] = [
     id: "luca-de-leo",
     name: "Luca De Leo",
     group: "team",
-    photo: "/images/team/luca-new.png",
+    photo: "/images/team/luca-de-leo.jpg",
     links: {
       github: "https://github.com/lucadeleo",
       linkedin: "https://www.linkedin.com/in/luca-de-leo/",
@@ -280,7 +267,7 @@ export const TEAM: TeamMember[] = [
   },
   {
     id: "tomas-gimenez",
-    name: "Tomás Giménez",
+    name: "Tomás Gimenez Molina",
     group: "team",
     photo: "/images/team/tomas-gimenez.jpg",
     labs: "fellow",
