@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode, CSSProperties } from "react";
-import { Suspense } from "react";
 import { Geist_Mono, Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
 import { ViewTransitions } from "next-view-transitions";
@@ -114,16 +113,14 @@ export default async function LocaleLayout({
           className={`${ttHovesPro.variable} ${sourceSerif.variable} ${geistMono.variable} antialiased relative bg-[#f5f5f5] text-slate-900 overflow-x-hidden`}
         >
           <WebSiteJsonLd />
-          <Suspense fallback={null}>
-            <TimelineThreads
-              className="timeline-background fixed inset-0 -z-10"
-              style={TIMELINE_STYLE}
-            />
-            <Header locale={currentLocale} t={dict.header} />
-            {children}
-            <DeferredAnalytics />
-            <PerformanceMonitor />
-          </Suspense>
+          <TimelineThreads
+            className="timeline-background fixed inset-0 -z-10"
+            style={TIMELINE_STYLE}
+          />
+          <Header locale={currentLocale} t={dict.header} />
+          {children}
+          <DeferredAnalytics />
+          <PerformanceMonitor />
         </body>
       </html>
     </ViewTransitions>

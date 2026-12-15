@@ -129,7 +129,6 @@ app/
 │   ├── research/page.tsx
 │   ├── resources/page.tsx
 │   ├── layout.tsx               # Locale-specific layout
-│   ├── loading.tsx              # Loading state
 │   ├── dictionaries.ts          # Dictionary loader
 │   └── dictionaries/
 │       ├── en.json              # English translations
