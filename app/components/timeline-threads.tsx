@@ -18,7 +18,6 @@ import type {
   WorkerMessage,
 } from "../workers/animation-types";
 import type { ThreadChannel } from "../utils/thread-director";
-import type { SceneBox } from "../utils/thread-scenes";
 
 const logTimelineDebug = (...message: unknown[]) => {
   if (process.env.NODE_ENV !== "production") {
@@ -578,72 +577,34 @@ function TimelineThreadsComponent({
   const offsetXMultiplier = overrideParams?.offsetXMultiplier;
   const offsetYMultiplier = overrideParams?.offsetYMultiplier;
 
-  /**
-   * Viewport CSS px -> the worker's normalized viewbox space. Both renderers
-   * lay points out in a squareScale x squareScale pixel space
-   * (pixel = point * squareScale + offset) and stretch that square onto the
-   * canvas, so each axis is rescaled by squareScale / canvas size first.
-   * Null until the renderer is built.
-   */
-  const clientToViewbox = (clientX: number, clientY: number) => {
-    const canvas = canvasRef.current;
+  // Both renderers stretch a square viewbox over the canvas. Scene boxes
+  // are already fractions of that canvas, so only the origin shifts. No DOM
+  // measurements are needed for the edges or any of the target boxes.
+  const viewboxOrigin = () => {
     const size = canvasDeviceSizeRef.current;
-    if (!canvas || !size) return null;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return null;
-    const squareScale = Math.max(size.w, size.h);
-    const xDev = ((clientX - rect.left) / rect.width) * squareScale;
-    const yDev = ((clientY - rect.top) / rect.height) * squareScale;
-    const offsetX =
-      (size.w - squareScale) *
-      (offsetXMultiplier ?? DEFAULT_OFFSET_X_MULTIPLIER);
-    const offsetY =
-      (size.h - squareScale) *
-      (offsetYMultiplier ?? DEFAULT_OFFSET_Y_MULTIPLIER);
+    if (!size) return null;
+    const scale = Math.max(size.w, size.h);
     return {
-      x: (xDev - offsetX) / squareScale,
-      y: (yDev - offsetY) / squareScale,
+      x: ((scale - size.w) * (offsetXMultiplier ?? DEFAULT_OFFSET_X_MULTIPLIER)) / scale,
+      y: ((scale - size.h) * (offsetYMultiplier ?? DEFAULT_OFFSET_Y_MULTIPLIER)) / scale,
     };
   };
 
-  // Scenes: forward the channel's scene targets (fractions of this canvas) to
-  // the worker in viewbox space. Kept in a ref so the renderer init can replay
-  // the latest targets into a fresh worker.
+  // Replay the most recent layout into a fresh worker on resize.
   const postScenesRef = useRef<(() => void) | null>(null);
   postScenesRef.current = () => {
     const worker = animationWorkerRef.current;
-    const canvas = canvasRef.current;
-    if (!worker || !canvas || !channel?.targets) return;
-    // Edges of the canvas itself: shapes run edge to edge across it, and
-    // colours are graded over its height.
-    const rect = canvas.getBoundingClientRect();
-    const topLeft = clientToViewbox(rect.left, rect.top);
-    const bottomRight = clientToViewbox(rect.right, rect.bottom);
-    if (!topLeft || !bottomRight) return;
-    const targets: Extract<WorkerMessage, { type: "scenes" }>["targets"] = [];
-    for (const target of channel.targets) {
-      const a = clientToViewbox(
-        rect.left + target.box[0] * rect.width,
-        rect.top + target.box[1] * rect.height,
-      );
-      const b = clientToViewbox(
-        rect.left + target.box[2] * rect.width,
-        rect.top + target.box[3] * rect.height,
-      );
-      if (!a || !b) continue;
-      const box: SceneBox = [a.x, a.y, b.x, b.y];
-      targets.push({
-        key: target.key,
-        id: target.id,
-        weight: target.weight,
-        box,
-      });
-    }
+    const origin = viewboxOrigin();
+    if (!worker || !origin || !channel?.targets) return;
+    const { x, y } = origin;
     const message: WorkerMessage = {
       type: "scenes",
-      targets,
-      edges: [topLeft.x, bottomRight.x],
-      verticalEdges: [topLeft.y, bottomRight.y],
+      targets: channel.targets.map(({ box, ...target }) => ({
+        ...target,
+        box: [box[0] + x, box[1] + y, box[2] + x, box[3] + y],
+      })),
+      edges: [x, 1 + x],
+      verticalEdges: [y, 1 + y],
     };
     worker.postMessage(message);
   };
@@ -667,36 +628,39 @@ function TimelineThreadsComponent({
   // normalized viewbox space as the thread points. rAF-throttled; the worker
   // eases the response so threads bow lazily away from the cursor.
   useEffect(() => {
-    if (!shouldAnimate || prefersReducedMotion) return;
+    if (!shouldAnimate || !isVisible || prefersReducedMotion) return;
     if (typeof window === "undefined") return;
 
     let rafId = 0;
-    let pending: { x: number; y: number } | null = null;
+    let clientX = 0;
+    let clientY = 0;
 
     const flush = () => {
       rafId = 0;
       const worker = animationWorkerRef.current;
-      if (pending && worker) {
-        worker.postMessage({
-          type: "pointer",
-          x: pending.x,
-          y: pending.y,
-          active: true,
-        });
-        pending = null;
-      }
+      const canvas = canvasRef.current;
+      const origin = viewboxOrigin();
+      if (!worker || !canvas || !origin) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      worker.postMessage({
+        type: "pointer",
+        x: (clientX - rect.left) / rect.width + origin.x,
+        y: (clientY - rect.top) / rect.height + origin.y,
+        active: true,
+      });
     };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType && e.pointerType !== "mouse") return;
-      if (!animationWorkerRef.current) return;
-      const point = clientToViewbox(e.clientX, e.clientY);
-      if (!point) return;
-      pending = point;
+      clientX = e.clientX;
+      clientY = e.clientY;
       if (!rafId) rafId = requestAnimationFrame(flush);
     };
 
     const handlePointerLeave = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
       animationWorkerRef.current?.postMessage({
         type: "pointer",
         x: 0.5,
@@ -708,14 +672,14 @@ function TimelineThreadsComponent({
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", handlePointerLeave);
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      handlePointerLeave();
       window.removeEventListener("pointermove", handlePointerMove);
       document.documentElement.removeEventListener(
         "pointerleave",
         handlePointerLeave,
       );
     };
-  }, [shouldAnimate, prefersReducedMotion, offsetXMultiplier, offsetYMultiplier]);
+  }, [shouldAnimate, isVisible, prefersReducedMotion, offsetXMultiplier, offsetYMultiplier]);
 
   // Return nothing if WebGL is not supported
   if (!webglSupported) {

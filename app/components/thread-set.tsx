@@ -6,9 +6,9 @@ import {
   createThreadChannel,
   registerChannel,
   type CanvasBox,
-  type SceneTarget,
 } from "../utils/thread-director";
 import type { SceneId } from "../utils/thread-scenes";
+import { setActiveStep, stepState } from "../utils/thread-steps";
 
 /**
  * Thread count per scene, relative to the device's full count. Thin divider
@@ -42,7 +42,6 @@ const threadScaleFor = (scene?: SceneId) => {
  */
 const FREE_FILL_TOP = 0.85;
 const FREE_FILL_BOTTOM = 0.7;
-import { setActiveStep, stepState } from "../utils/thread-steps";
 
 const TimelineThreads = dynamic(() => import("./timeline-threads"), {
   ssr: false,
@@ -131,52 +130,55 @@ export function ThreadSet({
       return rel(section.getBoundingClientRect());
     };
 
-    const update = () => {
-      const box = boxOf();
-      let targets: SceneTarget[];
-      if (stepped) {
-        const state = stepState(stepped, stepIds.length);
-        setActiveStep(stepped, state.active);
-        // Reduced motion: switch shapes at the step boundary instead of
-        // morphing as the page scrolls.
-        if (reducedMotion.matches) {
-          state.index = state.active;
-          state.morph = 0;
-        }
-        targets = stepIds.map((id, i) => ({
-          key: id,
-          id,
-          weight:
-            i === state.index
-              ? 1 - state.morph
-              : i === state.index + 1
-                ? state.morph
-                : 0,
-          box,
-        }));
-      } else if (scene) {
-        targets = [{ key: scene, id: scene, weight: 1, box }];
-      } else {
-        return;
-      }
-      channel.setTargets(targets);
+    // Scrolling moves the canvas and its box together. Only the weights
+    // change, and they stay constant while a step is held or off screen.
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let box: CanvasBox;
+    let lastIndex = -1;
+    let lastMorph = -1;
+    const updateStep = () => {
+      if (!stepped) return;
+      const state = stepState(stepped, stepIds.length);
+      const index = reducedMotion.matches ? state.active : state.index;
+      const morph = reducedMotion.matches ? 0 : state.morph;
+      if (index === lastIndex && morph === lastMorph) return;
+      lastIndex = index;
+      lastMorph = morph;
+      setActiveStep(stepped, state.active);
+      channel.setTargets(stepIds.map((id, i) => ({
+        key: id,
+        id,
+        weight: i === index ? 1 - morph : i === index + 1 ? morph : 0,
+        box,
+      })));
     };
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    reducedMotion.addEventListener("change", update);
-    update();
-    const resize = new ResizeObserver(update);
+    const measure = () => {
+      box = boxOf();
+      if (stepped) {
+        lastIndex = -1;
+        updateStep();
+      } else if (scene) {
+        channel.setTargets([{ key: scene, id: scene, weight: 1, box }]);
+      }
+    };
+
+    measure();
+    const resize = new ResizeObserver(measure);
     resize.observe(section);
-    window.addEventListener("resize", update, { passive: true });
-    // Only stepped sets change with scroll; the rest move with the page.
+    for (const target of section.querySelectorAll("[data-thread-box]")) {
+      resize.observe(target);
+    }
+    window.addEventListener("resize", measure, { passive: true });
     if (stepped) {
-      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("scroll", updateStep, { passive: true });
+      reducedMotion.addEventListener("change", updateStep);
     }
     return () => {
       resize.disconnect();
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update);
-      reducedMotion.removeEventListener("change", update);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", updateStep);
+      reducedMotion.removeEventListener("change", updateStep);
     };
   }, [channel, scene, stepsKey]);
 
