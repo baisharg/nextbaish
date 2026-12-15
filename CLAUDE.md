@@ -683,7 +683,7 @@ Use with `.map()`:
 - **Font optimizations**:
   - `adjustFontFallback: true` reduces layout shift during font swap
   - `display: "swap"` for all fonts with proper fallbacks
-  - `preload: true` only for critical fonts (IBM Plex Serif, Geist Sans)
+  - `preload: true` only for the heading and body fonts (Source Serif 4 Latin and upright TT Hoves Pro)
 - **Critical CSS**:
   - `text-rendering: optimizeSpeed` for body and headings
   - `min-height` and `contain: layout` on hero section

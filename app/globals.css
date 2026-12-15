@@ -93,7 +93,6 @@ html {
   --color-foreground: var(--foreground);
   --font-sans: var(--font-tt-hoves);
   --font-serif: var(--font-source-serif);
-  --font-display: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 

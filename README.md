@@ -230,6 +230,14 @@ docs/
 
 Dictionary-based internationalization with server-side translation loading. All content is available in English and Spanish via `app/[locale]/dictionaries/`. Language switcher in the header. i18n config defined in `i18n.config.ts`.
 
+### Fonts
+
+The body uses TT Hoves Pro at normal width and slant. The web file keeps every glyph and the full variable weight range. If the source changes, regenerate it with FontTools 4.65.0 and Brotli from the project root.
+
+```sh
+fonttools varLib.instancer --no-recalc-timestamp public/fonts/tt-hoves-pro/TT-Hoves-Pro-Variable.woff2 wdth=drop slnt=drop -o public/fonts/tt-hoves-pro/TT-Hoves-Pro-Upright.woff2
+```
+
 ### Animated Timeline Background
 
 High-performance 60fps SVG animation system:
