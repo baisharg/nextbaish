@@ -25,15 +25,6 @@ const SCENE_THREAD_SCALE: Partial<Record<SceneId, number>> = {
  * GPU time is scarce.
  */
 const FREE_THREAD_SCALE_WIDE = 1.4;
-const threadScaleFor = (scene?: SceneId) => {
-  if (!scene) return 1;
-  if (scene === "free") {
-    return typeof window !== "undefined" && window.innerWidth > 820
-      ? FREE_THREAD_SCALE_WIDE
-      : 1;
-  }
-  return SCENE_THREAD_SCALE[scene] ?? 1;
-};
 
 /**
  * On wide layouts the free animation spans most of its section's height
@@ -193,7 +184,8 @@ export function ThreadSet({
         <TimelineThreads
           className="absolute inset-0"
           channel={channel}
-          threadScale={threadScaleFor(scene)}
+          threadScale={scene && SCENE_THREAD_SCALE[scene]}
+          wideThreadScale={scene === "free" ? FREE_THREAD_SCALE_WIDE : undefined}
         />
       )}
     </div>

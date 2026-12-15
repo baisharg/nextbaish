@@ -154,6 +154,11 @@
     letter-spacing: 0.05em;
   }
 
+  /* The I in AI keeps its expanded advance in the compact wordmark. */
+  .title-word-rest[data-hide-on-collapse="false"] {
+    letter-spacing: 0.01em;
+  }
+
   .title-words [data-hide-on-collapse="true"] {
     max-width: 0 !important;
     opacity: 0;

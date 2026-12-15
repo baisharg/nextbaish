@@ -26,12 +26,14 @@ const logTimelineDebug = (...message: unknown[]) => {
 };
 
 type PerformanceProfile = {
+  wide: boolean;
   threadCount: number;
   blurStdDeviation: number;
   frameInterval: number;
 };
 
 const DEFAULT_PERFORMANCE_PROFILE: PerformanceProfile = {
+  wide: false,
   threadCount: THREAD_COUNT,
   blurStdDeviation: 5.9,
   frameInterval: FRAME_INTERVAL,
@@ -72,6 +74,7 @@ type NavigatorWithConnection = Navigator & {
 };
 
 const profilesEqual = (a: PerformanceProfile, b: PerformanceProfile) =>
+  a.wide === b.wide &&
   a.threadCount === b.threadCount &&
   Math.abs(a.blurStdDeviation - b.blurStdDeviation) < 0.01 &&
   Math.abs(a.frameInterval - b.frameInterval) < 0.01;
@@ -131,6 +134,7 @@ const computePerformanceProfile = (): PerformanceProfile => {
     : FRAME_INTERVAL;
 
   return {
+    wide: width > 820,
     threadCount,
     blurStdDeviation,
     frameInterval,
@@ -176,6 +180,8 @@ type TimelineThreadsProps = {
   channel?: ThreadChannel;
   /** Multiplier on the device's thread count, for small or faint sets */
   threadScale?: number;
+  /** Override the multiplier on wide layouts, including after rotation */
+  wideThreadScale?: number;
 };
 
 function TimelineThreadsComponent({
@@ -184,6 +190,7 @@ function TimelineThreadsComponent({
   overrideParams,
   channel,
   threadScale = 1,
+  wideThreadScale = threadScale,
 }: TimelineThreadsProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   // Read by the tick loop, which is created once per renderer.
@@ -202,9 +209,10 @@ function TimelineThreadsComponent({
   const [webglSupported, setWebglSupported] = useState(true);
 
   // Apply override parameters if provided
+  const scale = performanceProfile.wide ? wideThreadScale : threadScale;
   const threadCount =
     overrideParams?.threadCount ??
-    Math.max(8, Math.round(performanceProfile.threadCount * threadScale));
+    Math.max(8, Math.round(performanceProfile.threadCount * scale));
   const blurStdDeviation =
     overrideParams?.blurStdDeviation ?? performanceProfile.blurStdDeviation;
   const effectiveEnableBlur = overrideParams?.enableBlur ?? true;
