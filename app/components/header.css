@@ -143,6 +143,28 @@
   opacity: 0;
 }
 
+/* Render the initials from first paint on phones. Override the inline
+ * expanded widths used for the scroll transition on wider screens. */
+@media (width < 480px) {
+  .logo-container {
+    transform: scale(0.85);
+  }
+
+  .title-words {
+    letter-spacing: 0.05em;
+  }
+
+  /* The I in AI keeps its expanded advance in the compact wordmark. */
+  .title-word-rest[data-hide-on-collapse="false"] {
+    letter-spacing: 0.01em;
+  }
+
+  .title-words [data-hide-on-collapse="true"] {
+    max-width: 0 !important;
+    opacity: 0;
+  }
+}
+
 .header-nav {
   position: relative;
   gap: 0.15rem;
@@ -323,19 +345,4 @@
 .header-container[data-reduced-motion="true"] *,
 .header-container[data-reduced-motion="true"] {
   transition-duration: 0.01s !important;
-}
-
-/* Shown while the mobile menu's code loads on first open; matches its
-   background (mobile-menu.css) */
-.mm-loading {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: #f2eff8;
-}
-
-@media (min-width: 768px) {
-  .mm-loading {
-    display: none;
-  }
 }

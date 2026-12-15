@@ -130,8 +130,6 @@ app/
 │   ├── use-isomorphic-layout-effect.ts  # SSR-safe useLayoutEffect
 │   ├── use-lcp-complete.ts      # LCP detection hook
 │   └── use-local-storage.ts     # SSR-safe localStorage hook
-├── contexts/
-│   └── language-context.tsx     # i18n context provider
 ├── utils/
 │   ├── locale.ts                # Locale utilities
 │   ├── thread-utils.ts          # Timeline animation utilities
@@ -145,7 +143,8 @@ app/
 │   ├── funders.ts               # Funder logos and links
 │   └── resources.ts             # 50+ AI safety learning resources
 ├── workers/
-│   └── thread-generator.worker.ts  # Background thread generation
+│   ├── generate-threads.ts      # Seeded thread generation
+│   └── animation.worker.ts      # OffscreenCanvas animation
 ├── head.tsx                     # Resource hints component
 ├── globals.css                  # Tailwind + CSS custom properties
 └── layout.tsx                   # Root layout (redirects to locale)
@@ -226,10 +225,10 @@ Root Documentation:
 
 **Core UI Components:**
 
-- **`TimelineThreads.tsx`** - Animated SVG background
-  - 60fps morphing thread animation
+- **`timeline-threads.tsx`** - Animated canvas background
+  - Frame rate follows display refresh with a low-power cap
   - Float32Array for memory efficiency
-  - Web worker offloading via `thread-generator.worker.ts`
+  - Web worker offloading via `animation.worker.ts`
   - IntersectionObserver for battery optimization
   - Deferred until after LCP
 
@@ -391,11 +390,11 @@ Effects shared by both renderers: pointer interaction (threads bow away from the
 
 ### Web Workers
 
-**`workers/thread-generator.worker.ts`** - Timeline Animation Worker
+**`workers/animation.worker.ts`** - Timeline Animation Worker
 
 - Generates thread data in background thread
 - Prevents blocking main thread during animation calculations
-- Contains `WorkerThreadData` type with animation parameters
+- Builds profiles with `generate-threads.ts` from the thread count sent by the page
 - Uses seeded random number generation for deterministic results
 
 ### TypeScript Configuration
@@ -454,11 +453,9 @@ Dictionary-based i18n with server-side translation loading for English and Spani
 - `/en/*` - English
 - `/es/*` - Spanish
 
-**Language Context:**
-- Provider: `LanguageProvider` in `app/contexts/language-context.tsx`
-- Hooks: `useLocale()` returns current locale, `useDict()` returns dictionary
-- Server-side: `getDictionary(locale)` loads translations
-- Client-side: Context provides dict to `"use client"` components
+**Translation loading:**
+- Server components load translations with `getDictionary(locale)`.
+- Pass client components only the locale and strings they use. Passing a whole dictionary across the server/client boundary adds every page's copy to each response.
 
 **Dictionary Structure:**
 Both `en.json` and `es.json` contain:
@@ -524,16 +521,13 @@ export default async function Page({
 }
 ```
 
-3. **Use in Client Components** (with context):
+3. **Use in Client Components** (pass `t={dict.header}` from the server):
 ```tsx
 "use client";
-import { useLocale, useDict } from "@/app/contexts/language-context";
+import type { Dictionary } from "@/app/[locale]/dictionaries";
 
-export default function Component() {
-  const locale = useLocale();
-  const dict = useDict();
-
-  return <h1>{dict.pageName.sectionName.key}</h1>;
+export default function Component({ t }: { t: Dictionary["header"] }) {
+  return <button>{t.cta}</button>;
 }
 ```
 
@@ -658,14 +652,10 @@ Use with `.map()`:
 
 ### Performance Optimizations
 
-#### Timeline Animation (60fps)
-- **SVG-based rendering**: RAF throttling and precomputed invariants (pivot damping, segment factors)
-- **Memory efficiency**: Float32Array for point storage instead of object arrays (reduces allocations from ~2000/sec to ~30/sec)
-- **Web worker offloading**: Thread generation in `thread-generator.worker.ts`
-- **Optimized parameters**: 30 threads × 15 segments, skip transition calculations when complete
-- **GPU acceleration**: CSS filters, will-change hints, and containment for smooth rendering
-- **Battery optimization**: IntersectionObserver pauses animation when component is off-screen
-- **LCP deferral**: Timeline deferred until after LCP using `useLcpComplete` hook with PerformanceObserver API
+#### Timeline Animation
+- Each nearby section transfers a canvas to its own worker, which generates seeded profiles and renders frames using WebGPU or WebGL.
+- The main thread sends frame times, pointer events and scene changes. It stops sending ticks for off-screen sections and reduced motion.
+- Only pages without section canvases mount the fixed background after LCP.
 
 #### Core Web Vitals Optimizations (Desktop: 59→81, Mobile: 96→97)
 
@@ -690,7 +680,7 @@ Use with `.map()`:
 - **Font optimizations**:
   - `adjustFontFallback: true` reduces layout shift during font swap
   - `display: "swap"` for all fonts with proper fallbacks
-  - `preload: true` only for critical fonts (IBM Plex Serif, Geist Sans)
+  - `preload: true` only for the heading and body fonts (Source Serif 4 Latin and upright TT Hoves Pro)
 - **Critical CSS**:
   - `text-rendering: optimizeSpeed` for body and headings
   - `min-height` and `contain: layout` on hero section
@@ -914,7 +904,7 @@ grep -r "functionName" app/
 
 **🌍 Adding Translations:**
 1. Add key to BOTH `en.json` and `es.json` in same nested location
-2. Use in component: `const dict = useDict(); return <p>{dict.section.key}</p>`
+2. Pass the client component the translated string `dict.section.key` from the server
 3. NEVER use inline ternaries: `{locale === "en" ? "English" : "Español"}` ❌
 4. ALWAYS use dictionaries: `{dict.section.text}` ✅
 

@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+/* Georgia Bold is wider than Source Serif 4 at weight 600. Match the
+   average advance of the English and Spanish titles while the font loads.
+   The ascent and descent are Source Serif's 103.6% and 33.5% / 0.93. */
+@font-face {
+  font-family: "BAISH Serif Fallback";
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  font-weight: 600 700;
+  size-adjust: 93%;
+  ascent-override: 111.4%;
+  descent-override: 36.02%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "BAISH Serif Fallback";
+  src: local("Georgia");
+  font-weight: 400 500;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -93,7 +112,6 @@ html {
   --color-foreground: var(--foreground);
   --font-sans: var(--font-tt-hoves);
   --font-serif: var(--font-source-serif);
-  --font-display: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 

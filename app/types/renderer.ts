@@ -44,14 +44,6 @@ export type FramePacket = {
 };
 
 /**
- * Renderer capabilities
- */
-export type RendererCapabilities = {
-  webgl2: boolean;
-  webgl: boolean;
-};
-
-/**
  * Presence check only — adapter/device acquisition is async and can still
  * fail, so createRenderer treats WebGPU as an attempt with WebGL fallback.
  */
@@ -88,75 +80,4 @@ export interface Renderer {
   draw(frame: FramePacket): void;
   updateConfig(config: Partial<RendererConfig>): void;
   dispose(): void;
-}
-
-/**
- * Detect available renderer capabilities
- */
-export function detectCapabilities(): RendererCapabilities {
-  const isWindow = typeof window !== "undefined";
-
-  // Worker-safe detection: fall back to OffscreenCanvas probing when window is absent
-  const createProbeCanvas = () => {
-    try {
-      return typeof OffscreenCanvas !== "undefined"
-        ? new OffscreenCanvas(1, 1)
-        : isWindow
-          ? document.createElement("canvas")
-          : null;
-    } catch {
-      return null;
-    }
-  };
-
-  const probeCanvas = createProbeCanvas();
-
-  let webgl = false;
-  let webgl2 = false;
-  if (probeCanvas) {
-    try {
-      const gl2 = probeCanvas.getContext("webgl2");
-      if (gl2) {
-        webgl2 = true;
-        webgl = true;
-      } else {
-        const gl =
-          probeCanvas.getContext("webgl") ||
-          // @ts-expect-error experimental-webgl exists only in browsers
-          probeCanvas.getContext("experimental-webgl");
-        webgl = Boolean(gl);
-      }
-    } catch {
-      // Ignore context errors
-    }
-  }
-
-  return {
-    webgl2,
-    webgl,
-  };
-}
-
-/**
- * Renderer type enum
- */
-export enum RendererType {
-  WebGL = "webgl",
-  WebGL2 = "webgl2",
-}
-
-/**
- * Choose the best renderer based on capabilities
- * Only returns WebGL - no fallbacks
- */
-export function chooseBestRenderer(capabilities: RendererCapabilities): RendererType | null {
-  // WebGL2 preferred, WebGL acceptable
-  if (capabilities.webgl2) {
-    return RendererType.WebGL2;
-  }
-  if (capabilities.webgl) {
-    return RendererType.WebGL;
-  }
-  // No WebGL support - return null (no animation)
-  return null;
 }

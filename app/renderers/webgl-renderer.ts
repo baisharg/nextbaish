@@ -352,12 +352,16 @@ export class WebGLRenderer implements Renderer {
   private streamingVBO: WebGLBuffer | null = null;
   private streamingVBOSize: number = 0;
 
-  // Scratch buffers for gradient uniforms (MAX_GRADIENT_STOPS stops -> rgb floats)
-  private gradientRgbScratch = new Float32Array(MAX_GRADIENT_STOPS * 3);
-  private gradientPosScratch = new Float32Array(MAX_GRADIENT_STOPS);
+  // A thread changes colour by switching to a new stops array. Reuse the
+  // packed RGB values across frames and between the sharp and glow passes.
+  private gradients = new WeakMap<ColorStop[], {
+    rgb: Float32Array;
+    positions: Float32Array;
+  }>();
 
-  // Pooled vertex scratch buffer (grows as needed, reused across frames)
-  private vertexScratchBuffer: Float32Array = new Float32Array(65536);
+  // One contiguous upload per pass, with a draw range for each thread.
+  private vertexScratchBuffer = new Float32Array(0);
+  private vertexCounts = new Uint32Array(0);
 
   // Pooled curve data buffer for Bezier tessellation (grows as needed)
   private curveScratchBuffer: Float32Array = new Float32Array(4096);
@@ -524,37 +528,26 @@ export class WebGLRenderer implements Renderer {
     return vertices.length / 4;
   }
 
-  private applyGradientUniforms(
-    colorStops: ColorStop[],
-    rgbScale: number = 1,
-  ): number {
-    if (!this.gl || !colorStops.length) {
-      return 0;
-    }
+  private applyGradientUniforms(colorStops: ColorStop[]): number {
+    if (!this.gl || !colorStops.length) return 0;
 
     const stopCount = Math.min(colorStops.length, MAX_GRADIENT_STOPS);
-    const lastIndex = stopCount - 1;
-
-    for (let i = 0; i < MAX_GRADIENT_STOPS; i++) {
-      const stop = colorStops[i <= lastIndex ? i : lastIndex];
-      const [r, g, b] = hslToRgb(stop.hsl[0], stop.hsl[1], stop.hsl[2]);
-      const base = i * 3;
-      this.gradientRgbScratch[base] = r * rgbScale;
-      this.gradientRgbScratch[base + 1] = g * rgbScale;
-      this.gradientRgbScratch[base + 2] = b * rgbScale;
-      this.gradientPosScratch[i] = stop.yPct;
+    let packed = this.gradients.get(colorStops);
+    if (!packed) {
+      const rgb = new Float32Array(MAX_GRADIENT_STOPS * 3);
+      const positions = new Float32Array(MAX_GRADIENT_STOPS);
+      for (let i = 0; i < MAX_GRADIENT_STOPS; i++) {
+        const stop = colorStops[Math.min(i, stopCount - 1)];
+        rgb.set(hslToRgb(...stop.hsl), i * 3);
+        positions[i] = stop.yPct;
+      }
+      packed = { rgb, positions };
+      this.gradients.set(colorStops, packed);
     }
 
-    if (this.lineUniforms.rgbStops) {
-      this.gl.uniform3fv(this.lineUniforms.rgbStops, this.gradientRgbScratch);
-    }
-    if (this.lineUniforms.stopPos) {
-      this.gl.uniform1fv(this.lineUniforms.stopPos, this.gradientPosScratch);
-    }
-    if (this.lineUniforms.stopCount) {
-      this.gl.uniform1i(this.lineUniforms.stopCount, stopCount);
-    }
-
+    this.gl.uniform3fv(this.lineUniforms.rgbStops, packed.rgb);
+    this.gl.uniform1fv(this.lineUniforms.stopPos, packed.positions);
+    this.gl.uniform1i(this.lineUniforms.stopCount, stopCount);
     return stopCount;
   }
 
@@ -1011,15 +1004,13 @@ export class WebGLRenderer implements Renderer {
         squareScaleHalf,
       );
 
-      for (const thread of frame.threads) {
-        this.drawThread(
-          thread,
-          viewSize,
-          dpr * 0.5,
-          this.blurRtWidth,
-          this.blurRtHeight,
-        );
-      }
+      this.drawThreads(
+        frame.threads,
+        viewSize,
+        dpr * 0.5,
+        this.blurRtWidth,
+        this.blurRtHeight,
+      );
 
       // Step 2: Horizontal blur pass (FBO1 -> FBO2)
       this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, this.blurFBO2);
@@ -1072,9 +1063,7 @@ export class WebGLRenderer implements Renderer {
           squareScale,
         );
 
-        for (const thread of frame.threads) {
-          this.drawThread(thread, viewSize, dpr, targetW, targetH);
-        }
+        this.drawThreads(frame.threads, viewSize, dpr, targetW, targetH);
 
         // Step 5: Composite scene + glow onto the main canvas
         this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
@@ -1121,9 +1110,7 @@ export class WebGLRenderer implements Renderer {
           squareScale,
         );
 
-        for (const thread of frame.threads) {
-          this.drawThread(thread, viewSize, dpr, targetW, targetH);
-        }
+        this.drawThreads(frame.threads, viewSize, dpr, targetW, targetH);
       }
     } else {
       // NO BLUR PIPELINE (direct rendering)
@@ -1135,9 +1122,7 @@ export class WebGLRenderer implements Renderer {
       const squareScale = viewSize * dpr;
       this.gl.uniform2f(this.lineUniforms.resolution, squareScale, squareScale);
 
-      for (const thread of frame.threads) {
-        this.drawThread(thread, viewSize, dpr, targetW, targetH);
-      }
+      this.drawThreads(frame.threads, viewSize, dpr, targetW, targetH);
     }
 
     // Draw overlay gradient with screen blend mode
@@ -1269,59 +1254,75 @@ export class WebGLRenderer implements Renderer {
     this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
   }
 
-  private drawThread(
-    thread: ThreadFrame,
+  private drawThreads(
+    threads: ThreadFrame[],
     viewSize: number,
     dpr: number,
-    targetW?: number,
-    targetH?: number,
+    targetW: number,
+    targetH: number,
   ): void {
-    if (!this.gl || !this.lineProgram) return;
+    const gl = this.gl;
+    if (!gl || !threads.length) return;
 
-    const { points, width, opacity, colorStops, gradientMinY, gradientMaxY } =
-      thread;
+    // Each Bezier subdivision produces two triangles of four-float vertices.
+    let maxFloats = 0;
+    for (const thread of threads) {
+      const curves = Math.max(0, (thread.points.length >>> 1) - 1);
+      maxFloats += curves * SEGMENTS_PER_CURVE * 6 * 4;
+    }
+    if (maxFloats > this.vertexScratchBuffer.length) {
+      this.vertexScratchBuffer = new Float32Array(maxFloats);
+    }
+    if (threads.length > this.vertexCounts.length) {
+      this.vertexCounts = new Uint32Array(threads.length);
+    }
 
-    const vertexFloatCount = this.buildLineVertices(
-      points,
-      width,
-      viewSize,
-      dpr,
-      gradientMinY,
-      gradientMaxY,
-      targetW,
-      targetH,
-    );
+    let used = 0;
+    for (let i = 0; i < threads.length; i++) {
+      const thread = threads[i];
+      const written = this.buildLineVertices(
+        thread,
+        viewSize,
+        dpr,
+        targetW,
+        targetH,
+        used,
+      );
+      this.vertexCounts[i] = written / 4;
+      used += written;
+    }
+    if (!used) return;
+    const vertices = this.vertexScratchBuffer;
+    const batch = used === vertices.length ? vertices : vertices.subarray(0, used);
+    if (!this.uploadLineGeometry(batch)) return;
 
-    if (vertexFloatCount === 0) return;
-
-    const vertexCount = this.uploadLineGeometry(
-      this.vertexScratchBuffer.subarray(0, vertexFloatCount),
-    );
-    if (vertexCount === 0) return;
-
-    if (this.applyGradientUniforms(colorStops) === 0) return;
-    this.gl.uniform1f(this.lineUniforms.opacity, opacity);
-    this.gl.uniform1f(this.lineUniforms.pulsePos, thread.pulsePos);
-    this.gl.uniform1f(this.lineUniforms.pulseIntensity, thread.pulseIntensity);
-
-    this.gl.drawArrays(this.gl.TRIANGLES, 0, vertexCount);
+    // Draw in the original order for alpha blending. Degenerate segments
+    // produce fewer vertices, so advance by the actual count for each line.
+    let first = 0;
+    for (let i = 0; i < threads.length; i++) {
+      const thread = threads[i];
+      const count = this.vertexCounts[i];
+      if (count && this.applyGradientUniforms(thread.colorStops)) {
+        gl.uniform1f(this.lineUniforms.opacity, thread.opacity);
+        gl.uniform1f(this.lineUniforms.pulsePos, thread.pulsePos);
+        gl.uniform1f(this.lineUniforms.pulseIntensity, thread.pulseIntensity);
+        gl.drawArrays(gl.TRIANGLES, first, count);
+      }
+      first += count;
+    }
   }
 
   private buildLineVertices(
-    points: Float32Array,
-    width: number,
+    thread: ThreadFrame,
     viewSize: number,
     dpr: number,
-    gradientMinY: number,
-    gradientMaxY: number,
-    targetW?: number,
-    targetH?: number,
+    canvasWidth: number,
+    canvasHeight: number,
+    start: number,
   ): number {
+    const { points, width, gradientMinY, gradientMaxY } = thread;
     const n = points.length >>> 1;
     if (n === 0) return 0;
-
-    const canvasWidth = targetW ?? (this.canvas?.width || viewSize * dpr);
-    const canvasHeight = targetH ?? (this.canvas?.height || viewSize * dpr);
 
     const scale = viewSize * dpr;
     const scaleX = scale;
@@ -1342,13 +1343,6 @@ export class WebGLRenderer implements Renderer {
 
     const segmentsPerCurve = SEGMENTS_PER_CURVE;
     const maxCurvePoints = 1 + (n - 1) * segmentsPerCurve;
-    const maxFloats = (maxCurvePoints - 1) * 6 * 4;
-
-    if (maxFloats > this.vertexScratchBuffer.length) {
-      const newSize = Math.max(maxFloats, this.vertexScratchBuffer.length * 2);
-      this.vertexScratchBuffer = new Float32Array(newSize);
-    }
-
     const curveFloats = maxCurvePoints * 3;
     if (curveFloats > this.curveScratchBuffer.length) {
       const newSize = Math.max(curveFloats, this.curveScratchBuffer.length * 2);
@@ -1407,7 +1401,7 @@ export class WebGLRenderer implements Renderer {
     const curvePointCount = curveIdx / 3;
     const invLastCurveIdx = curvePointCount > 1 ? 1 / (curvePointCount - 1) : 0;
 
-    let writeIdx = 0;
+    let writeIdx = start;
     const buf = this.vertexScratchBuffer;
 
     for (let i = 0; i < curvePointCount - 1; i++) {
@@ -1470,7 +1464,7 @@ export class WebGLRenderer implements Renderer {
       buf[writeIdx++] = lp1;
     }
 
-    return writeIdx;
+    return writeIdx - start;
   }
 
   dispose(): void {

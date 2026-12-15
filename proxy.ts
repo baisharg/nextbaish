@@ -41,5 +41,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/((?!_next|api|.*\\..*).*)",
+  // Skip the proxy entirely for localized pages and their prefetches.
+  // Next requires a literal matcher. proxy.test.ts checks it against i18n.locales.
+  matcher: "/((?!_next|api|(?:en|es)(?:/|$)|.*\\..*).*)",
 };

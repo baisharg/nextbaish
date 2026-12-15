@@ -129,7 +129,6 @@ app/
 │   ├── research/page.tsx
 │   ├── resources/page.tsx
 │   ├── layout.tsx               # Locale-specific layout
-│   ├── loading.tsx              # Loading state
 │   ├── dictionaries.ts          # Dictionary loader
 │   └── dictionaries/
 │       ├── en.json              # English translations
@@ -173,8 +172,6 @@ app/
 │   ├── use-lcp-complete.ts      # LCP detection hook
 │   ├── use-local-storage.ts     # SSR-safe localStorage
 │   └── use-prefers-reduced-motion.ts  # Motion preference hook
-├── contexts/
-│   └── language-context.tsx     # i18n context provider
 ├── data/
 │   ├── impact.ts                # Headline numbers + fillImpact() for dictionary placeholders
 │   ├── team.ts                  # Team roster (groups, photos, links)
@@ -193,7 +190,7 @@ app/
 ├── types/
 │   └── renderer.ts              # Renderer type definitions
 ├── workers/
-│   ├── thread-generator.worker.ts  # Background thread generation
+│   ├── generate-threads.ts      # Seeded thread generation
 │   ├── animation.worker.ts      # Animation worker
 │   └── animation-types.ts       # Animation type definitions
 ├── head.tsx                     # Resource hints
@@ -232,15 +229,23 @@ docs/
 
 Dictionary-based internationalization with server-side translation loading. All content is available in English and Spanish via `app/[locale]/dictionaries/`. Language switcher in the header. i18n config defined in `i18n.config.ts`.
 
+### Fonts
+
+The body uses TT Hoves Pro at normal width and slant. The web file keeps every glyph and the full variable weight range. If the source changes, regenerate it with FontTools 4.65.0 and Brotli from the project root.
+
+```sh
+fonttools varLib.instancer --no-optimize --no-recalc-timestamp public/fonts/tt-hoves-pro/TT-Hoves-Pro-Variable.woff2 wdth=drop slnt=drop -o public/fonts/tt-hoves-pro/TT-Hoves-Pro-Upright.woff2
+```
+
 ### Animated Timeline Background
 
-High-performance 60fps SVG animation system:
+Each visible section uses an OffscreenCanvas with a dedicated animation worker.
 
 - Float32Array for memory efficiency
-- Web worker offloading (`thread-generator.worker.ts`, `animation.worker.ts`)
-- WebGL renderer option for GPU acceleration
+- Seeded thread generation and animation in the same worker (`animation.worker.ts`)
+- WebGPU renderer with a WebGL fallback
 - IntersectionObserver for battery optimization (pauses when off-screen)
-- Deferred until after LCP via `useLcpComplete` hook
+- The fixed background waits for LCP on pages without section canvases
 
 ### View Transitions
 

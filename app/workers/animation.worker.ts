@@ -35,6 +35,7 @@ import {
 } from "../utils/thread-utils";
 
 import type { FramePacket, ThreadFrame, ColorStop, Renderer } from "../types/renderer";
+import { generateThreads, type SeededThread } from "./generate-threads";
 import { createRenderer } from "../utils/create-renderer";
 import {
   type SceneBox,
@@ -54,22 +55,9 @@ import type {
 // TYPES
 // ============================================================================
 
-type WorkerThreadState = {
-  id: number;
-  color: HSL;
-  weight: number;
-  opacity: number;
-  profile: PathProfile;
-  direction: Direction;
+type WorkerThreadState = SeededThread & {
   targetDirection: Direction;
-  duration: number;
   lastFlipAt: number;
-  swayPhase: number;
-  driftPhase: number;
-  swayFreq: number;
-  driftFreq: number;
-  swayAmp: number;
-  driftAmp: number;
   transitionStartTime: number;
   /** Start of a pulse requested by the page (0 = none) */
   manualPulseAt: number;
@@ -720,41 +708,17 @@ self.onmessage = (event: MessageEvent<WorkerMessage>) => {
 
   switch (data.type) {
     case "init": {
-      // Initialize threads from main thread data
-      threads = data.threads.map((t) => {
-        const profile: PathProfile = {
-          neutral: t.profileNeutral,
-          up: t.profileUp,
-          down: t.profileDown,
-        };
-
-        const gradientStops = createGradientStops(t.color);
-        const gradientBounds = calculateGradientBounds(profile);
-
-        return {
-          id: t.id,
-          color: t.color,
-          weight: t.weight,
-          opacity: t.opacity,
-          profile,
-          direction: t.direction,
-          targetDirection: t.direction,
-          duration: t.duration,
-          lastFlipAt: 0,
-          swayPhase: t.swayPhase,
-          driftPhase: t.driftPhase,
-          swayFreq: t.swayFreq,
-          driftFreq: t.driftFreq,
-          swayAmp: t.swayAmp,
-          driftAmp: t.driftAmp,
-          transitionStartTime: 0,
-          manualPulseAt: 0,
-          tintedStops: new Map(),
-          floatingPoints: new Float32Array(profile.down.length),
-          gradientStops,
-          gradientBounds,
-        };
-      });
+      threads = generateThreads(data.threadCount).map((thread) => ({
+        ...thread,
+        targetDirection: thread.direction,
+        lastFlipAt: 0,
+        transitionStartTime: 0,
+        manualPulseAt: 0,
+        tintedStops: new Map(),
+        floatingPoints: new Float32Array(thread.profile.down.length),
+        gradientStops: createGradientStops(thread.color),
+        gradientBounds: calculateGradientBounds(thread.profile),
+      }));
 
       viewSize = data.config.viewSize;
       transitioningThreadIds.clear();

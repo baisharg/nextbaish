@@ -4,39 +4,20 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { usePrefersReducedMotion } from "../hooks/use-prefers-reduced-motion";
-import type {
-  WorkerThreadData,
-  ThreadsGeneratedMessage,
-} from "../workers/thread-generator.worker";
 import {
-  type Direction,
-  type HSL,
-  type PathProfile,
   THREAD_COUNT,
   VIEWBOX_SIZE,
   FRAME_INTERVAL,
-  GOLDEN_RATIO_SEED,
   DEFAULT_OFFSET_X_MULTIPLIER,
   DEFAULT_OFFSET_Y_MULTIPLIER,
-  createSeededRandom,
-  chooseColor,
-  createPathProfile,
-  directionDurationSeeded,
-  randomInRangeWith,
   clamp,
-  getUpFraction,
 } from "../utils/thread-utils";
-
 import type {
   InitMessage,
   RendererReadyMessage,
   WorkerMessage,
 } from "../workers/animation-types";
 import type { ThreadChannel } from "../utils/thread-director";
-import type { SceneBox } from "../utils/thread-scenes";
-
-// Note: SIN_OFFSETS/COS_OFFSETS computation moved to animation.worker.ts
-// Animation computations run entirely in the web worker now.
 
 const logTimelineDebug = (...message: unknown[]) => {
   if (process.env.NODE_ENV !== "production") {
@@ -45,12 +26,14 @@ const logTimelineDebug = (...message: unknown[]) => {
 };
 
 type PerformanceProfile = {
+  wide: boolean;
   threadCount: number;
   blurStdDeviation: number;
   frameInterval: number;
 };
 
 const DEFAULT_PERFORMANCE_PROFILE: PerformanceProfile = {
+  wide: false,
   threadCount: THREAD_COUNT,
   blurStdDeviation: 5.9,
   frameInterval: FRAME_INTERVAL,
@@ -91,6 +74,7 @@ type NavigatorWithConnection = Navigator & {
 };
 
 const profilesEqual = (a: PerformanceProfile, b: PerformanceProfile) =>
+  a.wide === b.wide &&
   a.threadCount === b.threadCount &&
   Math.abs(a.blurStdDeviation - b.blurStdDeviation) < 0.01 &&
   Math.abs(a.frameInterval - b.frameInterval) < 0.01;
@@ -150,72 +134,15 @@ const computePerformanceProfile = (): PerformanceProfile => {
     : FRAME_INTERVAL;
 
   return {
+    wide: width > 820,
     threadCount,
     blurStdDeviation,
     frameInterval,
   };
 };
 
-// --------------------------------------------------------------------------------
-// TYPES
-// --------------------------------------------------------------------------------
-
-/**
- * Simplified ThreadState - only contains data needed to pass to animation worker.
- * All rendering (gradients, paths, animation) happens in the worker via WebGL.
- */
-type ThreadState = {
-  id: number;
-  color: HSL;
-  weight: number;
-  opacity: number;
-  profile: PathProfile;
-  direction: Direction;
-  duration: number;
-  swayPhase: number;
-  driftPhase: number;
-  swayFreq: number;
-  driftFreq: number;
-  swayAmp: number;
-  driftAmp: number;
-  targetDirection: Direction;
-};
-
-// Factory (main-thread fallback) — creates minimal thread state for worker handoff.
-const createThread = (id: number, totalThreads: number): ThreadState => {
-  const rng = createSeededRandom(GOLDEN_RATIO_SEED ^ (id + 1));
-  const profile = createPathProfile(id, rng, totalThreads);
-  const upFraction = getUpFraction(totalThreads);
-  const direction: Direction = rng() < upFraction ? "up" : "down";
-  const color = chooseColor(rng);
-
-  return {
-    id,
-    color,
-    weight: randomInRangeWith(rng, 1.6, 2.4),
-    opacity: clamp(0.7 + id / (totalThreads * 2.5), 0.8, 1.0),
-    profile,
-    direction,
-    duration: directionDurationSeeded(direction, rng),
-    swayPhase: randomInRangeWith(rng, 0, Math.PI * 2),
-    driftPhase: randomInRangeWith(rng, 0, Math.PI * 2),
-    swayFreq: randomInRangeWith(rng, 0.0008, 0.0015),
-    driftFreq: randomInRangeWith(rng, 0.0006, 0.0012),
-    swayAmp: randomInRangeWith(rng, 0.00375, 0.00875),
-    driftAmp: randomInRangeWith(rng, 0.003, 0.007),
-    targetDirection: direction,
-  };
-};
-
-// Worker → ThreadState (minimal conversion for worker handoff)
-/**
- * Kept for the life of the document: generated thread data per thread count,
- * and whether any canvas has started animating. Client navigations remount
- * the canvases (switching language remounts the whole tree), and with these
- * they redraw straight away instead of regenerating threads and waiting for
- * the browser to go idle again. The idle wait only protects the first load.
- */
-const generatedThreads = new Map<number, WorkerThreadData[]>();
+// Only the first load waits for idle. Remounts and client navigations can
+// start immediately, including when a language change remounts the layout.
 let startedOnce = false;
 /**
  * Some browsers expose WebGPU but have no usable adapter (headless Chrome,
@@ -223,35 +150,6 @@ let startedOnce = false;
  * first fallback the other canvases go straight to WebGL.
  */
 let webgpuFailed = false;
-
-const workerDataToThreadState = (data: WorkerThreadData): ThreadState => {
-  const profile: PathProfile = {
-    neutral: data.profileNeutral,
-    up: data.profileUp,
-    down: data.profileDown,
-  };
-
-  return {
-    id: data.id,
-    color: data.color,
-    weight: data.weight,
-    opacity: data.opacity,
-    profile,
-    direction: data.direction,
-    duration: data.duration,
-    swayPhase: data.swayPhase,
-    driftPhase: data.driftPhase,
-    swayFreq: data.swayFreq,
-    driftFreq: data.driftFreq,
-    swayAmp: data.swayAmp,
-    driftAmp: data.driftAmp,
-    targetDirection: data.direction,
-  };
-};
-
-// --------------------------------------------------------------------------------
-// REACT COMPONENT
-// --------------------------------------------------------------------------------
 
 type ThreadOverrideParams = {
   threadCount?: number;
@@ -282,6 +180,8 @@ type TimelineThreadsProps = {
   channel?: ThreadChannel;
   /** Multiplier on the device's thread count, for small or faint sets */
   threadScale?: number;
+  /** Override the multiplier on wide layouts, including after rotation */
+  wideThreadScale?: number;
 };
 
 function TimelineThreadsComponent({
@@ -290,34 +190,18 @@ function TimelineThreadsComponent({
   overrideParams,
   channel,
   threadScale = 1,
+  wideThreadScale = threadScale,
 }: TimelineThreadsProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   // Read by the tick loop, which is created once per renderer.
   const stillRef = useRef(prefersReducedMotion);
 
-  // The site-wide background stays off while a page draws its own thread
-  // sets (ThreadPage sets html[data-threads="sections"]), instead of running
-  // a hidden worker and GPU context.
-  const [suppressed, setSuppressed] = useState(false);
-  useEffect(() => {
-    if (channel) return;
-    const root = document.documentElement;
-    const check = () => setSuppressed(root.dataset.threads === "sections");
-    check();
-    const observer = new MutationObserver(check);
-    observer.observe(root, {
-      attributes: true,
-      attributeFilter: ["data-threads"],
-    });
-    return () => observer.disconnect();
-  }, [channel]);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(true);
   const isVisibleRef = useRef(true);
   const [shouldAnimate, setShouldAnimate] = useState(false);
-  const [threads, setThreads] = useState<ThreadState[]>([]);
   const [performanceProfile, setPerformanceProfile] =
-    useState<PerformanceProfile>(DEFAULT_PERFORMANCE_PROFILE);
+    useState(computePerformanceProfile);
   const parallaxRef = useRef(0);
   // Bumped when the canvas box no longer matches the size the renderer was
   // built at; feeds the renderer key and the init effect.
@@ -325,14 +209,14 @@ function TimelineThreadsComponent({
   const [webglSupported, setWebglSupported] = useState(true);
 
   // Apply override parameters if provided
+  const scale = performanceProfile.wide ? wideThreadScale : threadScale;
   const threadCount =
     overrideParams?.threadCount ??
-    Math.max(8, Math.round(performanceProfile.threadCount * threadScale));
+    Math.max(8, Math.round(performanceProfile.threadCount * scale));
   const blurStdDeviation =
     overrideParams?.blurStdDeviation ?? performanceProfile.blurStdDeviation;
   const effectiveEnableBlur = overrideParams?.enableBlur ?? true;
   const frameInterval = performanceProfile.frameInterval;
-  const threadsRef = useRef<ThreadState[]>([]);
 
   // Renderer / worker refs
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -389,124 +273,35 @@ function TimelineThreadsComponent({
     };
   }, []);
 
-  const syncThreads = (incoming: ThreadState[]) => {
-    const normalized = incoming.map((thread) => ({
-      ...thread,
-      targetDirection: thread.targetDirection ?? thread.direction,
-    }));
-    threadsRef.current = normalized.map((t) => ({ ...t }));
-    setThreads(normalized);
-  };
-
-  // Initialize threads via Worker (with main-thread fallback)
+  // Defer the first render until the page has loaded and the browser is idle.
   useEffect(() => {
-    const totalThreads = Math.max(threadCount, 1);
-
-    threadsRef.current = [];
-    setThreads([]);
-    let mounted = true;
-    let worker: Worker | null = null;
-    let fallbackTimeout: ReturnType<typeof setTimeout> | null = null;
-
-    const initThreadsFromMain = () => {
-      if (!mounted) return;
-      const mainThreads = Array.from({ length: totalThreads }, (_, id) =>
-        createThread(id, totalThreads),
-      );
-      const hasUpThread = mainThreads.some((t) => t.direction === "up");
-      if (!hasUpThread) {
-        mainThreads[0] = {
-          ...mainThreads[0],
-          direction: "up",
-          targetDirection: "up",
-        };
-      }
-      syncThreads(mainThreads);
-    };
-
-    const cached = generatedThreads.get(totalThreads);
-    if (cached) {
-      syncThreads(cached.map(workerDataToThreadState));
-      return () => {
-        mounted = false;
-      };
-    }
-
-    try {
-      worker = new Worker(
-        new URL("../workers/thread-generator.worker.ts", import.meta.url),
-      );
-      // If the worker is too slow, fall back to main thread to avoid blocking visuals.
-      fallbackTimeout = setTimeout(() => {
-        if (mounted && threadsRef.current.length === 0) initThreadsFromMain();
-      }, 1000);
-
-      worker.onmessage = (event: MessageEvent<ThreadsGeneratedMessage>) => {
-        if (!mounted) return;
-        if (event.data.type === "threadsGenerated") {
-          if (fallbackTimeout) clearTimeout(fallbackTimeout);
-          generatedThreads.set(totalThreads, event.data.threads);
-          const workerThreads = event.data.threads.map(workerDataToThreadState);
-          syncThreads(workerThreads);
-        }
-      };
-
-      worker.onerror = () => {
-        if (mounted && threadsRef.current.length === 0) initThreadsFromMain();
-      };
-
-      worker.postMessage({ type: "generateThreads", count: totalThreads });
-    } catch {
-      initThreadsFromMain();
-    }
-
-    return () => {
-      mounted = false;
-      if (fallbackTimeout) clearTimeout(fallbackTimeout);
-      if (worker) worker.terminate();
-    };
-  }, [threadCount]);
-
-  // Defer animation until page is fully loaded / idle
-  useEffect(() => {
-    if (threads.length === 0) return;
     if (startedOnce) {
       setShouldAnimate(true);
       return;
     }
 
+    let idle: number | undefined;
+    let timer: number | undefined;
     const start = () => {
       startedOnce = true;
       setShouldAnimate(true);
     };
-
     const enable = () => {
-      const requestIdle =
-        typeof window !== "undefined"
-          ? (
-              window as typeof window & {
-                requestIdleCallback?: (
-                  cb: () => void,
-                  opts?: { timeout?: number },
-                ) => number;
-              }
-            ).requestIdleCallback
-          : undefined;
-
-      if (typeof requestIdle === "function") {
-        requestIdle(start, { timeout: 2000 });
+      if (typeof window.requestIdleCallback === "function") {
+        idle = window.requestIdleCallback(start, { timeout: 2000 });
       } else {
-        setTimeout(start, 100);
+        timer = window.setTimeout(start, 100);
       }
     };
 
     if (document.readyState === "complete") enable();
-    else {
-      const onLoad = () => enable();
-      window.addEventListener("load", onLoad, { once: true, passive: true });
-      return () => window.removeEventListener("load", onLoad);
-    }
-  }, [threads.length]);
+    else window.addEventListener("load", enable, { once: true });
+    return () => {
+      window.removeEventListener("load", enable);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   // Pause when off-screen
   useEffect(() => {
@@ -643,26 +438,13 @@ function TimelineThreadsComponent({
     };
   }, [prefersReducedMotion, channel]);
 
-  /**
-   * WebGL Renderer Initialization
-   * - Creates WebGL renderer using factory
-   * - Spawns animation worker
-   * - Handles worker messages and draws frames
-   * - Completely offloads animation from main thread
-   */
+  // Each canvas transfers once to a worker that generates and animates its threads.
   useEffect(() => {
-    if (
-      !canvasRef.current ||
-      !shouldAnimate ||
-      suppressed ||
-      threadsRef.current.length === 0
-    ) {
-      return;
-    }
+    if (!canvasRef.current || !shouldAnimate) return;
 
     let mounted = true;
 
-    const initializeCanvasRenderer = async () => {
+    const initializeCanvasRenderer = () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
 
@@ -725,26 +507,6 @@ function TimelineThreadsComponent({
           });
         };
 
-        // Prepare thread data for worker
-        const workerThreads = threadsRef.current.map((thread) => ({
-          id: thread.id,
-          color: thread.color,
-          weight: thread.weight,
-          opacity: thread.opacity,
-          profileNeutral: thread.profile.neutral,
-          profileUp: thread.profile.up,
-          profileDown: thread.profile.down,
-          direction: thread.direction,
-          swayPhase: thread.swayPhase,
-          driftPhase: thread.driftPhase,
-          swayFreq: thread.swayFreq,
-          driftFreq: thread.driftFreq,
-          swayAmp: thread.swayAmp,
-          driftAmp: thread.driftAmp,
-          duration: thread.duration,
-        }));
-
-        // Initialize worker with thread data and renderer config
         const initMessage: InitMessage = {
           type: "init",
           canvas: offscreen,
@@ -756,7 +518,7 @@ function TimelineThreadsComponent({
             offsetXMultiplier: overrideParams?.offsetXMultiplier,
             offsetYMultiplier: overrideParams?.offsetYMultiplier,
           },
-          threads: workerThreads,
+          threadCount,
           frameInterval,
           still: stillRef.current,
           skipWebGPU: webgpuFailed,
@@ -818,88 +580,39 @@ function TimelineThreadsComponent({
 
       logTimelineDebug("Canvas renderer cleaned up");
     };
-    // threads.length is a dependency because a threadCount change (any viewport
-    // resize crossing a width threshold, including a phone rotation) resets
-    // threads to [], which unmounts the canvas. The replacement element needs a
-    // fresh transferControlToOffscreen() or nothing ever draws on it again.
-  }, [
-    shouldAnimate,
-    suppressed,
-    blurStdDeviation,
-    frameInterval,
-    threads.length,
-    rendererEpoch,
-  ]);
+  }, [shouldAnimate, blurStdDeviation, frameInterval, threadCount, rendererEpoch]);
 
   const offsetXMultiplier = overrideParams?.offsetXMultiplier;
   const offsetYMultiplier = overrideParams?.offsetYMultiplier;
 
-  /**
-   * Viewport CSS px -> the worker's normalized viewbox space. Both renderers
-   * lay points out in a squareScale x squareScale pixel space
-   * (pixel = point * squareScale + offset) and stretch that square onto the
-   * canvas, so each axis is rescaled by squareScale / canvas size first.
-   * Null until the renderer is built.
-   */
-  const clientToViewbox = (clientX: number, clientY: number) => {
-    const canvas = canvasRef.current;
+  // Both renderers stretch a square viewbox over the canvas. Scene boxes
+  // are already fractions of that canvas, so only the origin shifts. No DOM
+  // measurements are needed for the edges or any of the target boxes.
+  const viewboxOrigin = () => {
     const size = canvasDeviceSizeRef.current;
-    if (!canvas || !size) return null;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return null;
-    const squareScale = Math.max(size.w, size.h);
-    const xDev = ((clientX - rect.left) / rect.width) * squareScale;
-    const yDev = ((clientY - rect.top) / rect.height) * squareScale;
-    const offsetX =
-      (size.w - squareScale) *
-      (offsetXMultiplier ?? DEFAULT_OFFSET_X_MULTIPLIER);
-    const offsetY =
-      (size.h - squareScale) *
-      (offsetYMultiplier ?? DEFAULT_OFFSET_Y_MULTIPLIER);
+    if (!size) return null;
+    const scale = Math.max(size.w, size.h);
     return {
-      x: (xDev - offsetX) / squareScale,
-      y: (yDev - offsetY) / squareScale,
+      x: ((scale - size.w) * (offsetXMultiplier ?? DEFAULT_OFFSET_X_MULTIPLIER)) / scale,
+      y: ((scale - size.h) * (offsetYMultiplier ?? DEFAULT_OFFSET_Y_MULTIPLIER)) / scale,
     };
   };
 
-  // Scenes: forward the channel's scene targets (fractions of this canvas) to
-  // the worker in viewbox space. Kept in a ref so the renderer init can replay
-  // the latest targets into a fresh worker.
+  // Replay the most recent layout into a fresh worker on resize.
   const postScenesRef = useRef<(() => void) | null>(null);
   postScenesRef.current = () => {
     const worker = animationWorkerRef.current;
-    const canvas = canvasRef.current;
-    if (!worker || !canvas || !channel?.targets) return;
-    // Edges of the canvas itself: shapes run edge to edge across it, and
-    // colours are graded over its height.
-    const rect = canvas.getBoundingClientRect();
-    const topLeft = clientToViewbox(rect.left, rect.top);
-    const bottomRight = clientToViewbox(rect.right, rect.bottom);
-    if (!topLeft || !bottomRight) return;
-    const targets: Extract<WorkerMessage, { type: "scenes" }>["targets"] = [];
-    for (const target of channel.targets) {
-      const a = clientToViewbox(
-        rect.left + target.box[0] * rect.width,
-        rect.top + target.box[1] * rect.height,
-      );
-      const b = clientToViewbox(
-        rect.left + target.box[2] * rect.width,
-        rect.top + target.box[3] * rect.height,
-      );
-      if (!a || !b) continue;
-      const box: SceneBox = [a.x, a.y, b.x, b.y];
-      targets.push({
-        key: target.key,
-        id: target.id,
-        weight: target.weight,
-        box,
-      });
-    }
+    const origin = viewboxOrigin();
+    if (!worker || !origin || !channel?.targets) return;
+    const { x, y } = origin;
     const message: WorkerMessage = {
       type: "scenes",
-      targets,
-      edges: [topLeft.x, bottomRight.x],
-      verticalEdges: [topLeft.y, bottomRight.y],
+      targets: channel.targets.map(({ box, ...target }) => ({
+        ...target,
+        box: [box[0] + x, box[1] + y, box[2] + x, box[3] + y],
+      })),
+      edges: [x, 1 + x],
+      verticalEdges: [y, 1 + y],
     };
     worker.postMessage(message);
   };
@@ -923,36 +636,39 @@ function TimelineThreadsComponent({
   // normalized viewbox space as the thread points. rAF-throttled; the worker
   // eases the response so threads bow lazily away from the cursor.
   useEffect(() => {
-    if (!shouldAnimate || prefersReducedMotion) return;
+    if (!shouldAnimate || !isVisible || prefersReducedMotion) return;
     if (typeof window === "undefined") return;
 
     let rafId = 0;
-    let pending: { x: number; y: number } | null = null;
+    let clientX = 0;
+    let clientY = 0;
 
     const flush = () => {
       rafId = 0;
       const worker = animationWorkerRef.current;
-      if (pending && worker) {
-        worker.postMessage({
-          type: "pointer",
-          x: pending.x,
-          y: pending.y,
-          active: true,
-        });
-        pending = null;
-      }
+      const canvas = canvasRef.current;
+      const origin = viewboxOrigin();
+      if (!worker || !canvas || !origin) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      worker.postMessage({
+        type: "pointer",
+        x: (clientX - rect.left) / rect.width + origin.x,
+        y: (clientY - rect.top) / rect.height + origin.y,
+        active: true,
+      });
     };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType && e.pointerType !== "mouse") return;
-      if (!animationWorkerRef.current) return;
-      const point = clientToViewbox(e.clientX, e.clientY);
-      if (!point) return;
-      pending = point;
+      clientX = e.clientX;
+      clientY = e.clientY;
       if (!rafId) rafId = requestAnimationFrame(flush);
     };
 
     const handlePointerLeave = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
       animationWorkerRef.current?.postMessage({
         type: "pointer",
         x: 0.5,
@@ -964,29 +680,19 @@ function TimelineThreadsComponent({
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", handlePointerLeave);
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      handlePointerLeave();
       window.removeEventListener("pointermove", handlePointerMove);
       document.documentElement.removeEventListener(
         "pointerleave",
         handlePointerLeave,
       );
     };
-  }, [shouldAnimate, prefersReducedMotion, offsetXMultiplier, offsetYMultiplier]);
+  }, [shouldAnimate, isVisible, prefersReducedMotion, offsetXMultiplier, offsetYMultiplier]);
 
   // Return nothing if WebGL is not supported
   if (!webglSupported) {
     logTimelineDebug("WebGL not supported - animation hidden");
     return null;
-  }
-
-  if (threads.length === 0) {
-    return (
-      <div
-        ref={containerRef}
-        className={`pointer-events-none ${className ?? "absolute inset-0"}`}
-        style={style}
-      />
-    );
   }
 
   // Extra height buffer covering the parallax shift; updateParallax clamps the
@@ -995,7 +701,7 @@ function TimelineThreadsComponent({
 
   // Keyed on the renderer's inputs so every re-initialization mounts a fresh
   // canvas: transferControlToOffscreen() can only be called once per element.
-  const rendererKey = `${threads.length}:${blurStdDeviation}:${frameInterval}:${rendererEpoch}:${suppressed}`;
+  const rendererKey = `${threadCount}:${blurStdDeviation}:${frameInterval}:${rendererEpoch}`;
 
   return (
     <div

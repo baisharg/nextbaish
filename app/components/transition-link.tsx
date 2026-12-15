@@ -3,21 +3,8 @@
 import { Link } from "next-view-transitions";
 import { ComponentProps } from "react";
 
-type TransitionLinkProps = ComponentProps<typeof Link> & {
-  scroll?: boolean;
-  prefetch?: boolean;
-};
-
-export function TransitionLink({
-  href,
-  children,
-  scroll = true,
-  prefetch = true,
-  ...props
-}: TransitionLinkProps) {
-  return (
-    <Link href={href} scroll={scroll} prefetch={prefetch} {...props}>
-      {children}
-    </Link>
-  );
+// Let Next prefetch and reuse route segments. Forcing a full prefetch
+// downloads the shared layout again for every visible destination.
+export function TransitionLink({ scroll = true, ...props }: ComponentProps<typeof Link>) {
+  return <Link scroll={scroll} {...props} />;
 }

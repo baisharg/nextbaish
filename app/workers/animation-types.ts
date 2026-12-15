@@ -2,7 +2,6 @@
  * Animation Worker Types
  */
 
-import type { Direction, HSL } from "../utils/thread-utils";
 import type { RendererKind } from "../types/renderer";
 import type { SceneBox, SceneId } from "../utils/thread-scenes";
 
@@ -21,23 +20,7 @@ export type InitMessage = {
     offsetXMultiplier?: number;
     offsetYMultiplier?: number;
   };
-  threads: Array<{
-    id: number;
-    color: HSL;
-    weight: number;
-    opacity: number;
-    profileNeutral: Float32Array;
-    profileUp: Float32Array;
-    profileDown: Float32Array;
-    direction: Direction;
-    swayPhase: number;
-    driftPhase: number;
-    swayFreq: number;
-    driftFreq: number;
-    swayAmp: number;
-    driftAmp: number;
-    duration: number;
-  }>;
+  threadCount: number;
   frameInterval: number;
   /** Reduced motion: draw still frames only when something changes */
   still: boolean;

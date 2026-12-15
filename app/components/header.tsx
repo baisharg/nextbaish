@@ -6,21 +6,14 @@ import { TransitionLink } from "./transition-link";
 import { ScrollToButton } from "./scroll-to-button";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import dynamic from "next/dynamic";
+import MobileMenu from "./mobile-menu";
 import type { AppLocale } from "@/i18n.config";
 import type { Dictionary } from "@/app/[locale]/dictionaries";
 import { withLocale, buildLangSwitchHref } from "@/app/utils/locale";
 import { publicPathname } from "@/app/lab-routes";
 import { useIsomorphicLayoutEffect } from "@/app/hooks/use-isomorphic-layout-effect";
 import { usePrefersReducedMotion } from "@/app/hooks/use-prefers-reduced-motion";
-import { usePrefetchAlternateLocale } from "@/app/hooks/use-prefetch-alternate-locale";
 import "./header.css";
-
-// Lazy load mobile menu to reduce initial bundle size
-const MobileMenu = dynamic(() => import("./mobile-menu"), {
-  ssr: false,
-  loading: () => <div className="mm-loading" aria-hidden="true" />,
-});
 
 const LANGUAGES = [
   { code: "en", label: "English" },
@@ -70,7 +63,6 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [hasMenuBeenOpened, setHasMenuBeenOpened] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [isNarrow, setIsNarrow] = useState(false);
   const [isCramped, setIsCramped] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -78,7 +70,6 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
   const titleContainerRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
   const prefersReducedMotion = usePrefersReducedMotion();
-  usePrefetchAlternateLocale(locale, pathname);
 
   // Handle scroll state with hysteresis
   useEffect(() => {
@@ -117,28 +108,22 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [scrolled]);
 
-  // Measure widths once on locale change only - use layout effect to prevent CLS
+  // scrollWidth includes the letters hidden by the compact mobile layout.
+  // Remeasure when the title font changes size or finishes loading.
   useIsomorphicLayoutEffect(() => {
-    const widths = restRefs.current.map((element) => element?.offsetWidth ?? 0);
-    setRestWidths(widths);
-    const leading = firstRefs.current.map(
-      (element) => element?.offsetWidth ?? 0,
-    );
-    setFirstWidths(leading);
-  }, [locale]);
-
-  // RAF-throttled resize handler for isNarrow
-  useEffect(() => {
-    const checkWidth = () => {
-      setIsNarrow(window.innerWidth < 480);
+    const measure = () => {
+      setRestWidths(restRefs.current.map((el) => el?.scrollWidth ?? 0));
+      setFirstWidths(firstRefs.current.map((el) => el?.scrollWidth ?? 0));
     };
-
-    const throttledCheck = rafThrottle(checkWidth);
-
-    checkWidth();
-    window.addEventListener("resize", throttledCheck, { passive: true });
-    return () => window.removeEventListener("resize", throttledCheck);
-  }, []);
+    const largeTitle = window.matchMedia("(min-width: 40rem)");
+    measure();
+    largeTitle.addEventListener("change", measure);
+    document.fonts.addEventListener("loadingdone", measure);
+    return () => {
+      largeTitle.removeEventListener("change", measure);
+      document.fonts.removeEventListener("loadingdone", measure);
+    };
+  }, [locale]);
 
   // RAF-throttled ResizeObserver for overflow detection
   useEffect(() => {
@@ -221,11 +206,12 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
         <div className="flex items-center justify-between gap-6">
           <TransitionLink
             href={withLocale(locale, "/")}
+            prefetch={pathname === `/${locale}` ? false : undefined}
             className="flex items-center gap-2 sm:gap-3 min-w-0 hover:opacity-80 transition-opacity"
           >
             <div
               className="logo-container w-10 h-10 flex-shrink-0"
-              data-collapsed={scrolled || isNarrow || isCramped}
+              data-collapsed={scrolled || isCramped}
             >
               <Image
                 src="/images/logo.svg"
@@ -249,13 +235,13 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
             >
               <div
                 className="title-words flex items-center font-semibold text-base sm:text-lg"
-                data-collapsed={scrolled || isNarrow || isCramped}
+                data-collapsed={scrolled || isCramped}
               >
                 {TITLE_WORDS.map((word, index) => {
                   const rest = word.slice(1);
                   const measuredWidth = restWidths[index];
                   const firstWidth = firstWidths[index];
-                  const shouldCollapse = scrolled || isNarrow || isCramped;
+                  const shouldCollapse = scrolled || isCramped;
                   const hideFirstOnCollapse = word === "AI";
                   const collapseRest = shouldCollapse && word !== "AI";
 
@@ -284,6 +270,7 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
                           restRefs.current[index] = node;
                         }}
                         className={`title-word-rest title-word-rest-${index} inline-block overflow-hidden`}
+                        data-hide-on-collapse={!hideFirstOnCollapse}
                         data-collapsed={collapseRest}
                         style={{
                           maxWidth: collapseRest
@@ -326,6 +313,7 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
                   className={`header-nav-link ${transitionClass}`}
                   aria-current={isActive ? "page" : undefined}
                   href={link.href}
+                  prefetch={pathname === link.href ? false : undefined}
                   onMouseEnter={moveIndicator}
                   onFocus={moveIndicator}
                 >
@@ -351,6 +339,7 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
                   <Link
                     key={lang.code}
                     href={langHref}
+                    prefetch={active ? false : undefined}
                     className="header-lang-option"
                     aria-current={active ? "true" : undefined}
                     aria-label={t.languages[lang.code]}
@@ -410,7 +399,8 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
         </div>
       </div>
 
-      {/* Lazy-loaded mobile menu - only loads on first open, then stays mounted for animations */}
+      {/* Bundle the menu with the header so the first tap needs no network.
+          Mount on first open to avoid prefetching hidden links at startup. */}
       {hasMenuBeenOpened && (
         <MobileMenu
           locale={locale}

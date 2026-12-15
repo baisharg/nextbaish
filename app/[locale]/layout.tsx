@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode, CSSProperties } from "react";
-import { Suspense } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
-import { Source_Serif_4 } from "next/font/google";
 import { ViewTransitions } from "next-view-transitions";
 import TimelineThreads from "../components/timeline-threads-loader";
 // import TimelineThreads from "../components/timeline-threads-with-controls"; // Uncomment for testing
 import { DeferredAnalytics } from "../components/deferred-analytics";
 import { PerformanceMonitor } from "../components/performance-monitor";
-import { LanguageProvider } from "../contexts/language-context";
 import { WebSiteJsonLd } from "../components/json-ld";
 import { i18n, isAppLocale, type AppLocale } from "../../i18n.config";
 import { getDictionary } from "./dictionaries";
@@ -18,32 +15,23 @@ import Header from "../components/header";
 import "../globals.css";
 
 const sourceSerif = Source_Serif_4({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-source-serif",
   display: "swap",
   weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+  style: "normal",
   preload: true, // Preload since it's used for all headings (LCP element)
-  fallback: ["Georgia", "Times New Roman", "serif"],
+  fallback: ["BAISH Serif Fallback", "Georgia", "Times New Roman", "serif"],
 });
 
 const ttHovesPro = localFont({
-  src: "../../public/fonts/tt-hoves-pro/TT-Hoves-Pro-Variable.woff2",
+  src: "../../public/fonts/tt-hoves-pro/TT-Hoves-Pro-Upright.woff2",
   variable: "--font-tt-hoves",
   display: "swap",
   preload: true,
   weight: "100 900", // Variable font supports full range
   style: "normal", // Explicitly set normal style to prevent italic rendering on some devices
   fallback: ["system-ui", "-apple-system", "Arial"],
-});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "optional",
-  preload: true,
-  fallback: ["system-ui", "arial"],
-  adjustFontFallback: true, // Reduce layout shift
 });
 
 const geistMono = Geist_Mono({
@@ -122,22 +110,17 @@ export default async function LocaleLayout({
       <html lang={currentLocale} suppressHydrationWarning>
         <Head />
         <body
-          className={`${ttHovesPro.variable} ${sourceSerif.variable} ${geistSans.variable} ${geistMono.variable} antialiased relative bg-[#f5f5f5] text-slate-900 overflow-x-hidden`}
+          className={`${ttHovesPro.variable} ${sourceSerif.variable} ${geistMono.variable} antialiased relative bg-[#f5f5f5] text-slate-900 overflow-x-hidden`}
         >
           <WebSiteJsonLd />
-          <Suspense fallback={null}>
-            <LanguageProvider initialLanguage={currentLocale} dictionary={dict}>
-              <TimelineThreads
-                className="timeline-background fixed inset-0 -z-10"
-                style={TIMELINE_STYLE}
-              />
-              <Header locale={currentLocale} t={dict.header} />
-              {children}
-              <DeferredAnalytics />
-              <PerformanceMonitor />
-              {/* {process.env.NODE_ENV === "development" && <LCPDebugger />} */}
-            </LanguageProvider>
-          </Suspense>
+          <TimelineThreads
+            className="timeline-background fixed inset-0 -z-10"
+            style={TIMELINE_STYLE}
+          />
+          <Header locale={currentLocale} t={dict.header} />
+          {children}
+          <DeferredAnalytics />
+          <PerformanceMonitor />
         </body>
       </html>
     </ViewTransitions>
