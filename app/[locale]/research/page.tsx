@@ -10,6 +10,7 @@ import { ExternalLinkIcon } from "@/app/components/external-link-icon";
 import { withLocale } from "@/app/utils/locale";
 import { renderWithBioLinks } from "@/app/utils/footnotes";
 import {
+  TEAM,
   isBaishAffiliatedAuthor,
   labsTeam,
   type TeamMemberId,
@@ -230,6 +231,7 @@ export default async function ResearchPage({
   const publicationsByYear = groupByYear(publications);
 
   const labsMembers = labsTeam();
+  const eitan = TEAM.find((member) => member.id === "eitan-sprejer");
   const labsHead = labsMembers.find((member) => member.labs === "head");
   const labsOthers = labsMembers.filter((member) => member.labs !== "head");
   const labsRoles = labs.roles;
@@ -753,15 +755,17 @@ export default async function ResearchPage({
               <div className="grid gap-6 max-w-sm mx-auto">
                 {/* Eitan Card */}
                 <div className="flex flex-col items-center p-6 rounded-xl bg-white/80 border border-slate-200/60 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="h-20 w-20 mb-4 rounded-full overflow-hidden border-2 border-[var(--color-accent-primary)]/20">
-                    <Image
-                      src="/images/team/eitan-new.png"
-                      alt="Eitan Sprejer"
-                      width={200}
-                      height={200}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
+                  {eitan?.photo && (
+                    <div className="h-20 w-20 mb-4 rounded-full overflow-hidden border-2 border-[var(--color-accent-primary)]/20">
+                      <Image
+                        src={eitan.photo}
+                        alt=""
+                        width={200}
+                        height={200}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
                   <h3 className="text-lg font-semibold text-slate-900">
                     Eitán Sprejer
                   </h3>
