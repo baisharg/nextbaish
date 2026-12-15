@@ -3,7 +3,7 @@
  *
  * Tries WebGPU (vgpu) first, then falls back to WebGL. The vgpu renderer is
  * loaded via dynamic import so browsers on the WebGL path never download it,
- * and the WebGL context probe only runs once WebGPU is out of the picture.
+ * and the fallback acquires only the context it will actually draw into.
  */
 
 import type {
@@ -11,11 +11,7 @@ import type {
   RendererConfig,
   RendererKind,
 } from "../types/renderer";
-import {
-  detectCapabilities,
-  chooseBestRenderer,
-  supportsWebGPU,
-} from "../types/renderer";
+import { supportsWebGPU } from "../types/renderer";
 import { WebGLRenderer } from "../renderers/webgl-renderer";
 
 export type CreateRendererOptions = {
@@ -46,12 +42,8 @@ export async function createRenderer(
     }
   }
 
-  if (!chooseBestRenderer(detectCapabilities())) {
-    throw new Error(
-      'WebGL not supported - timeline animation disabled.'
-    );
-  }
-
+  // WebGLRenderer.init already rejects if getContext fails. Probing a
+  // scratch canvas first consumes an extra GPU context for each section.
   const renderer: Renderer = new WebGLRenderer();
   await renderer.init(canvas, config);
 

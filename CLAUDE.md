@@ -143,7 +143,8 @@ app/
 │   ├── funders.ts               # Funder logos and links
 │   └── resources.ts             # 50+ AI safety learning resources
 ├── workers/
-│   └── thread-generator.worker.ts  # Background thread generation
+│   ├── generate-threads.ts      # Seeded thread generation
+│   └── animation.worker.ts      # OffscreenCanvas animation
 ├── head.tsx                     # Resource hints component
 ├── globals.css                  # Tailwind + CSS custom properties
 └── layout.tsx                   # Root layout (redirects to locale)
@@ -224,10 +225,10 @@ Root Documentation:
 
 **Core UI Components:**
 
-- **`TimelineThreads.tsx`** - Animated SVG background
-  - 60fps morphing thread animation
+- **`timeline-threads.tsx`** - Animated canvas background
+  - Frame rate follows display refresh with a low-power cap
   - Float32Array for memory efficiency
-  - Web worker offloading via `thread-generator.worker.ts`
+  - Web worker offloading via `animation.worker.ts`
   - IntersectionObserver for battery optimization
   - Deferred until after LCP
 
@@ -389,11 +390,11 @@ Effects shared by both renderers: pointer interaction (threads bow away from the
 
 ### Web Workers
 
-**`workers/thread-generator.worker.ts`** - Timeline Animation Worker
+**`workers/animation.worker.ts`** - Timeline Animation Worker
 
 - Generates thread data in background thread
 - Prevents blocking main thread during animation calculations
-- Contains `WorkerThreadData` type with animation parameters
+- Builds profiles with `generate-threads.ts` from the thread count sent by the page
 - Uses seeded random number generation for deterministic results
 
 ### TypeScript Configuration
@@ -651,14 +652,10 @@ Use with `.map()`:
 
 ### Performance Optimizations
 
-#### Timeline Animation (60fps)
-- **SVG-based rendering**: RAF throttling and precomputed invariants (pivot damping, segment factors)
-- **Memory efficiency**: Float32Array for point storage instead of object arrays (reduces allocations from ~2000/sec to ~30/sec)
-- **Web worker offloading**: Thread generation in `thread-generator.worker.ts`
-- **Optimized parameters**: 30 threads × 15 segments, skip transition calculations when complete
-- **GPU acceleration**: CSS filters, will-change hints, and containment for smooth rendering
-- **Battery optimization**: IntersectionObserver pauses animation when component is off-screen
-- **LCP deferral**: Timeline deferred until after LCP using `useLcpComplete` hook with PerformanceObserver API
+#### Timeline Animation
+- Each nearby section transfers a canvas to its own worker, which generates seeded profiles and renders frames using WebGPU or WebGL.
+- The main thread sends frame times, pointer events and scene changes. It stops sending ticks for off-screen sections and reduced motion.
+- Only pages without section canvases mount the fixed background after LCP.
 
 #### Core Web Vitals Optimizations (Desktop: 59→81, Mobile: 96→97)
 

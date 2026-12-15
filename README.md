@@ -190,7 +190,7 @@ app/
 ├── types/
 │   └── renderer.ts              # Renderer type definitions
 ├── workers/
-│   ├── thread-generator.worker.ts  # Background thread generation
+│   ├── generate-threads.ts      # Seeded thread generation
 │   ├── animation.worker.ts      # Animation worker
 │   └── animation-types.ts       # Animation type definitions
 ├── head.tsx                     # Resource hints
@@ -239,13 +239,13 @@ fonttools varLib.instancer --no-recalc-timestamp public/fonts/tt-hoves-pro/TT-Ho
 
 ### Animated Timeline Background
 
-High-performance 60fps SVG animation system:
+Each visible section uses an OffscreenCanvas with a dedicated animation worker.
 
 - Float32Array for memory efficiency
-- Web worker offloading (`thread-generator.worker.ts`, `animation.worker.ts`)
-- WebGL renderer option for GPU acceleration
+- Seeded thread generation and animation in the same worker (`animation.worker.ts`)
+- WebGPU renderer with a WebGL fallback
 - IntersectionObserver for battery optimization (pauses when off-screen)
-- Deferred until after LCP via `useLcpComplete` hook
+- The fixed background waits for LCP on pages without section canvases
 
 ### View Transitions
 
