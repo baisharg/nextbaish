@@ -234,7 +234,7 @@ Dictionary-based internationalization with server-side translation loading. All 
 The body uses TT Hoves Pro at normal width and slant. The web file keeps every glyph and the full variable weight range. If the source changes, regenerate it with FontTools 4.65.0 and Brotli from the project root.
 
 ```sh
-fonttools varLib.instancer --no-recalc-timestamp public/fonts/tt-hoves-pro/TT-Hoves-Pro-Variable.woff2 wdth=drop slnt=drop -o public/fonts/tt-hoves-pro/TT-Hoves-Pro-Upright.woff2
+fonttools varLib.instancer --no-optimize --no-recalc-timestamp public/fonts/tt-hoves-pro/TT-Hoves-Pro-Variable.woff2 wdth=drop slnt=drop -o public/fonts/tt-hoves-pro/TT-Hoves-Pro-Upright.woff2
 ```
 
 ### Animated Timeline Background
