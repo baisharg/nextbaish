@@ -130,8 +130,6 @@ app/
 │   ├── use-isomorphic-layout-effect.ts  # SSR-safe useLayoutEffect
 │   ├── use-lcp-complete.ts      # LCP detection hook
 │   └── use-local-storage.ts     # SSR-safe localStorage hook
-├── contexts/
-│   └── language-context.tsx     # i18n context provider
 ├── utils/
 │   ├── locale.ts                # Locale utilities
 │   ├── thread-utils.ts          # Timeline animation utilities
@@ -454,11 +452,9 @@ Dictionary-based i18n with server-side translation loading for English and Spani
 - `/en/*` - English
 - `/es/*` - Spanish
 
-**Language Context:**
-- Provider: `LanguageProvider` in `app/contexts/language-context.tsx`
-- Hooks: `useLocale()` returns current locale, `useDict()` returns dictionary
-- Server-side: `getDictionary(locale)` loads translations
-- Client-side: Context provides dict to `"use client"` components
+**Translation loading:**
+- Server components load translations with `getDictionary(locale)`.
+- Pass client components only the locale and strings they use. Passing a whole dictionary across the server/client boundary adds every page's copy to each response.
 
 **Dictionary Structure:**
 Both `en.json` and `es.json` contain:
@@ -524,16 +520,13 @@ export default async function Page({
 }
 ```
 
-3. **Use in Client Components** (with context):
+3. **Use in Client Components** (pass `t={dict.header}` from the server):
 ```tsx
 "use client";
-import { useLocale, useDict } from "@/app/contexts/language-context";
+import type { Dictionary } from "@/app/[locale]/dictionaries";
 
-export default function Component() {
-  const locale = useLocale();
-  const dict = useDict();
-
-  return <h1>{dict.pageName.sectionName.key}</h1>;
+export default function Component({ t }: { t: Dictionary["header"] }) {
+  return <button>{t.cta}</button>;
 }
 ```
 
@@ -914,7 +907,7 @@ grep -r "functionName" app/
 
 **🌍 Adding Translations:**
 1. Add key to BOTH `en.json` and `es.json` in same nested location
-2. Use in component: `const dict = useDict(); return <p>{dict.section.key}</p>`
+2. Pass the client component the translated string `dict.section.key` from the server
 3. NEVER use inline ternaries: `{locale === "en" ? "English" : "Español"}` ❌
 4. ALWAYS use dictionaries: `{dict.section.text}` ✅
 

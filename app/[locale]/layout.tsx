@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import type { ReactNode, CSSProperties } from "react";
 import { Suspense } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
-import { Source_Serif_4 } from "next/font/google";
 import { ViewTransitions } from "next-view-transitions";
 import TimelineThreads from "../components/timeline-threads-loader";
 // import TimelineThreads from "../components/timeline-threads-with-controls"; // Uncomment for testing
 import { DeferredAnalytics } from "../components/deferred-analytics";
 import { PerformanceMonitor } from "../components/performance-monitor";
-import { LanguageProvider } from "../contexts/language-context";
 import { WebSiteJsonLd } from "../components/json-ld";
 import { i18n, isAppLocale, type AppLocale } from "../../i18n.config";
 import { getDictionary } from "./dictionaries";
@@ -126,17 +124,14 @@ export default async function LocaleLayout({
         >
           <WebSiteJsonLd />
           <Suspense fallback={null}>
-            <LanguageProvider initialLanguage={currentLocale} dictionary={dict}>
-              <TimelineThreads
-                className="timeline-background fixed inset-0 -z-10"
-                style={TIMELINE_STYLE}
-              />
-              <Header locale={currentLocale} t={dict.header} />
-              {children}
-              <DeferredAnalytics />
-              <PerformanceMonitor />
-              {/* {process.env.NODE_ENV === "development" && <LCPDebugger />} */}
-            </LanguageProvider>
+            <TimelineThreads
+              className="timeline-background fixed inset-0 -z-10"
+              style={TIMELINE_STYLE}
+            />
+            <Header locale={currentLocale} t={dict.header} />
+            {children}
+            <DeferredAnalytics />
+            <PerformanceMonitor />
           </Suspense>
         </body>
       </html>

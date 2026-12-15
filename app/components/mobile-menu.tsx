@@ -219,6 +219,7 @@ export default function MobileMenu({
               <li key={link.href} style={{ "--mm-i": i } as React.CSSProperties}>
                 <TransitionLink
                   href={link.href}
+                  prefetch={isActive ? false : undefined}
                   className={`mm-link header-nav-${pathSegment}`}
                   aria-current={isActive ? "page" : undefined}
                   onClick={onClose}
@@ -260,6 +261,7 @@ export default function MobileMenu({
                 <Link
                   key={lang.code}
                   href={buildLangSwitchHref(pathname, lang.code)}
+                  prefetch={active ? false : undefined}
                   className="mm-lang-option"
                   aria-current={active ? "true" : undefined}
                   aria-label={t.languages[lang.code]}

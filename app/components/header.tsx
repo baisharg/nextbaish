@@ -13,7 +13,6 @@ import { withLocale, buildLangSwitchHref } from "@/app/utils/locale";
 import { publicPathname } from "@/app/lab-routes";
 import { useIsomorphicLayoutEffect } from "@/app/hooks/use-isomorphic-layout-effect";
 import { usePrefersReducedMotion } from "@/app/hooks/use-prefers-reduced-motion";
-import { usePrefetchAlternateLocale } from "@/app/hooks/use-prefetch-alternate-locale";
 import "./header.css";
 
 // Lazy load mobile menu to reduce initial bundle size
@@ -78,7 +77,6 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
   const titleContainerRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
   const prefersReducedMotion = usePrefersReducedMotion();
-  usePrefetchAlternateLocale(locale, pathname);
 
   // Handle scroll state with hysteresis
   useEffect(() => {
@@ -221,6 +219,7 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
         <div className="flex items-center justify-between gap-6">
           <TransitionLink
             href={withLocale(locale, "/")}
+            prefetch={pathname === `/${locale}` ? false : undefined}
             className="flex items-center gap-2 sm:gap-3 min-w-0 hover:opacity-80 transition-opacity"
           >
             <div
@@ -326,6 +325,7 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
                   className={`header-nav-link ${transitionClass}`}
                   aria-current={isActive ? "page" : undefined}
                   href={link.href}
+                  prefetch={pathname === link.href ? false : undefined}
                   onMouseEnter={moveIndicator}
                   onFocus={moveIndicator}
                 >
@@ -351,6 +351,7 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
                   <Link
                     key={lang.code}
                     href={langHref}
+                    prefetch={active ? false : undefined}
                     className="header-lang-option"
                     aria-current={active ? "true" : undefined}
                     aria-label={t.languages[lang.code]}

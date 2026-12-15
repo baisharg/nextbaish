@@ -173,8 +173,6 @@ app/
 │   ├── use-lcp-complete.ts      # LCP detection hook
 │   ├── use-local-storage.ts     # SSR-safe localStorage
 │   └── use-prefers-reduced-motion.ts  # Motion preference hook
-├── contexts/
-│   └── language-context.tsx     # i18n context provider
 ├── data/
 │   ├── impact.ts                # Headline numbers + fillImpact() for dictionary placeholders
 │   ├── team.ts                  # Team roster (groups, photos, links)
