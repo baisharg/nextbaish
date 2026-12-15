@@ -6,7 +6,7 @@ import { TransitionLink } from "./transition-link";
 import { ScrollToButton } from "./scroll-to-button";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import dynamic from "next/dynamic";
+import MobileMenu from "./mobile-menu";
 import type { AppLocale } from "@/i18n.config";
 import type { Dictionary } from "@/app/[locale]/dictionaries";
 import { withLocale, buildLangSwitchHref } from "@/app/utils/locale";
@@ -14,12 +14,6 @@ import { publicPathname } from "@/app/lab-routes";
 import { useIsomorphicLayoutEffect } from "@/app/hooks/use-isomorphic-layout-effect";
 import { usePrefersReducedMotion } from "@/app/hooks/use-prefers-reduced-motion";
 import "./header.css";
-
-// Lazy load mobile menu to reduce initial bundle size
-const MobileMenu = dynamic(() => import("./mobile-menu"), {
-  ssr: false,
-  loading: () => <div className="mm-loading" aria-hidden="true" />,
-});
 
 const LANGUAGES = [
   { code: "en", label: "English" },
@@ -405,7 +399,8 @@ const HeaderComponent = ({ locale, t }: HeaderProps) => {
         </div>
       </div>
 
-      {/* Lazy-loaded mobile menu - only loads on first open, then stays mounted for animations */}
+      {/* Bundle the menu with the header so the first tap needs no network.
+          Mount on first open to avoid prefetching hidden links at startup. */}
       {hasMenuBeenOpened && (
         <MobileMenu
           locale={locale}
