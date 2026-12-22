@@ -7,294 +7,185 @@
       "resources": "Recursos",
       "contact": "Contacto"
     },
-    "cta": "Sumate",
-    "language": "Idioma",
     "languages": {
       "en": "English",
       "es": "Español"
     },
-    "menu": "Menu",
-    "closeMenu": "Cerrar menu",
-    "openMenu": "Abrir menu"
+    "menu": "Menú",
+    "closeMenu": "Cerrar menú",
+    "openMenu": "Abrir menú"
   },
   "footer": {
-    "copyright": "Todos los derechos reservados.",
     "nav": {
       "about": "Sobre nosotros",
       "activities": "Programas",
       "research": "Investigación",
       "resources": "Recursos",
       "contact": "Contacto",
-      "getInvolved": "Participá",
       "privacyPolicy": "Política de privacidad"
     },
-    "luma": "Calendario de eventos"
+    "links": {
+      "aisar": "Beca AISAR",
+      "newsletter": "Newsletter",
+      "whatsapp": "WhatsApp",
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn",
+      "luma": "Calendario de eventos"
+    },
+    "supportedBy": "Con el apoyo de",
+    "copyright": "Todos los derechos reservados."
   },
-  "substack": {
-    "eyebrow": "Boletin",
-    "title": "Sumate a nuestra lista de correo",
-    "description": "Mantenete al tanto de nuestras actividades, eventos y oportunidades.",
-    "placeholder": "tu@email.com",
-    "button": "Suscribite",
-    "disclaimer": "Solo enviaremos correos cuando haya novedades importantes.",
-    "success": "¡Te suscribiste! Revisá tu correo para el mensaje de bienvenida.",
-    "confirm": "Queda un paso — confirmá la suscripción desde tu bandeja de entrada.",
-    "genericError": "Ocurrió un error. Intentá nuevamente.",
-    "networkError": "Fallo de conexión. Verificá tu internet e intentalo otra vez.",
-    "substackCta": "Suscribite en Substack"
+  "announcement": {
+    "id": "courses-2026-09",
+    "open": "Las inscripciones para nuestros cursos están abiertas.",
+    "cta": "Ver cursos",
+    "dismiss": "Cerrar aviso"
+  },
+  "jumpLinksLabel": "En esta página",
+  "impactLabels": {
+    "courseCohorts": "cohortes desde marzo de 2026",
+    "courseRecommendScore": "nota promedio de recomendación",
+    "communityMembers": "miembros en WhatsApp",
+    "socialAttendance": "personas en un encuentro mensual típico",
+    "publications": "publicaciones de investigadores vinculados a BAISH",
+    "fellowshipPlacements": "ingresos a fellowships",
+    "fullTimeRoles": "puestos de tiempo completo en AI safety"
+  },
+  "courses": {
+    "title": "Cursos y becas",
+    "description": "Cursos presenciales gratuitos junto a BlueDot Impact y una beca de investigación con estipendio. Los cursos seleccionan participantes mediante una postulación corta.",
+    "notOpenYet": "Las inscripciones para los próximos cursos todavía no abrieron. Dejá tu email y te avisamos cuando abran.",
+    "applicationsOpen": "Inscripciones abiertas",
+    "cta": {
+      "eoi_open": "Avisame",
+      "applications_open": "Inscribite"
+    },
+    "learnMore": "Ver más",
+    "items": {
+      "technical-ai-safety-course": {
+        "title": "Technical AI Safety Course",
+        "description": "Curso técnico de seguridad en IA de BlueDot Impact, facilitado presencialmente por BAISH. Construí las bases para entender técnicas actuales de seguridad y dónde podés contribuir.",
+        "duration": "30 horas",
+        "format": "Presencial, Buenos Aires o Córdoba",
+        "requirements": [
+          "Requiere buen nivel de inglés"
+        ]
+      },
+      "technical-ai-safety-project": {
+        "title": "Technical AI Safety Project",
+        "description": "Curso de proyectos para hacer una primera contribución concreta a investigación o ingeniería de seguridad en IA, facilitado presencialmente por BAISH.",
+        "duration": "5 semanas · 30 horas",
+        "format": "Presencial, Buenos Aires",
+        "requirements": [
+          "5+ horas por semana",
+          "Requiere buen nivel de inglés",
+          "Requiere el curso Technical AI Safety o equivalente"
+        ]
+      },
+      "frontier-ai-governance": {
+        "title": "Frontier AI Governance",
+        "description": "Explorá desafíos de gobernanza de sistemas de IA de frontera: coordinación, gobernanza del cómputo, rendición de cuentas y evaluación de riesgos.",
+        "duration": "6 semanas",
+        "format": "Presencial (Buenos Aires) u online",
+        "requirements": []
+      },
+      "agi-strategy": {
+        "title": "Estrategia sobre IA General",
+        "description": "Curso de BlueDot Impact facilitado por BAISH. Recorré qué impulsa el progreso de la IA, por qué caminos podría causar daños catastróficos y qué estrategias hay para orientar la transición. Terminás con una postura propia sobre qué amenazas importan y próximos pasos concretos para empezar a contribuir.",
+        "duration": "5 semanas",
+        "format": "Presencial (Buenos Aires) u online",
+        "requirements": [
+          "Textos en inglés"
+        ]
+      }
+    },
+    "aisar": {
+      "title": "Beca AISAR",
+      "description": "Beca de investigación de seis meses con mentoría, en Buenos Aires, financiada por Coefficient Giving.",
+      "duration": "6 meses",
+      "details": [
+        "USD 700/mes por 20 horas semanales",
+        "USD 1.400/mes por 40 horas semanales",
+        "Presupuesto de cómputo"
+      ],
+      "status": "La segunda cohorte empieza en octubre de 2026",
+      "cta": "Visitar sitio web"
+    },
+    "unsure": {
+      "title": "¿No sabés cuál te conviene?",
+      "text": "Contanos un poco sobre vos en el formulario de contacto y te orientamos hacia el indicado.",
+      "cta": "Escribinos"
+    }
+  },
+  "photos": {
+    "community-group-photo": "Foto grupal de la comunidad de BAISH en el evento AI Safety Connect",
+    "coding-workshop-golden-hour": "Participantes de un taller de programación, con el sol de la tarde entrando por la ventana",
+    "baish-team-branding": "El equipo de BAISH con su banner y una bandera argentina en una conferencia de AI safety",
+    "retreat-study-session": "Una sesión de estudio en el retiro de BAISH",
+    "ai-safety-banner": "Banner de AI Safety Argentina en la entrada de un evento de la comunidad",
+    "team-argentina-flag": "Miembros de BAISH con una bandera argentina en un evento internacional de AI safety"
   },
   "home": {
     "breadcrumb": {
       "home": "Inicio"
     },
     "hero": {
-      "eyebrow": "El hub de AI Safety más grande de Latinoamérica",
-      "primaryCta": "Ver cursos abiertos",
-      "secondaryCta": "Sumate a la comunidad",
-      "stats": {
-        "communityMembers": "Miembros de la comunidad",
-        "fellowshipPlacements": "Ingresos a fellowships",
-        "fullTimeRoles": "Puestos de tiempo completo en AI safety",
-        "publications": "Publicaciones"
-      }
-    },
-    "timeline": {
-      "connect": "Conectar",
-      "connectTitle": "Unite a la comunidad",
-      "connectDesc": "{communityMembers} miembros en WhatsApp",
-      "foundations": "Fundamentos",
-      "foundationsTitle": "Technical AI Safety Course",
-      "foundationsDesc": "Bases técnicas para contribuir a seguridad en IA",
-      "replicate": "Replicar",
-      "replicateTitle": "Technical AI Safety Project",
-      "replicateDesc": "Curso práctico basado en proyectos para hacer una contribución concreta en seguridad en IA",
-      "publish": "Gobernanza",
-      "publishTitle": "Frontier AI Governance",
-      "publishDesc": "Bases de gobernanza para riesgos de IA de frontera"
-    },
-    "mission": {
-      "eyebrow": "Buenos Aires AI Safety Hub",
       "title": "Tu carrera puede ayudar a que la IA avanzada sea segura",
-      "tagline": "Apoyando tu camino hacia la investigación en AI safety",
-      "paragraph1": "La IA se mueve rápido{footnote1}, y es probable que siga reconfigurando cosas que nos importan{footnote2}. Si sale bien, las ventajas son reales: mejor ciencia, mejor medicina, menos trabajo tedioso. Si no, el daño podría ser difícil de deshacer. En cualquiera de los dos casos, creemos que importa que los sistemas que se están construyendo sean los que los humanos puedan seguir inspeccionando y a los que puedan exigir cuentas{footnote3}.",
-      "paragraph2": "Creemos que este es uno de los problemas abiertos más importantes en los que se puede trabajar ahora{footnote4}. No estamos seguros — nadie lo está{footnote5} — y hay gente seria que disiente sobre plazos, modos de falla, incluso sobre si 'riesgo' es la palabra correcta. Pero el campo es chico. La mayoría de las preguntas importantes todavía no tiene a nadie trabajando en ellas. Esa es la clase de situación que una persona cuidadosa puede cambiar{footnote6}.",
-      "paragraph3": "Lo que hacemos en BAISH es ayudar a estudiantes de Argentina a darse cuenta de qué piensan realmente, aprender lo técnico y lo conceptual que necesitan, y empezar a contribuir con investigación de verdad.",
-      "cta": "Participá"
+      "tagline": "Cursos presenciales, un laboratorio de investigación y una comunidad de {communityMembers} personas en Argentina, para quien quiera ayudar a que la IA salga bien.",
+      "seeCourses": "Ver cursos",
+      "viewOpenCourses": "Ver cursos abiertos",
+      "whatsapp": "Sumate al grupo de WhatsApp"
     },
-    "whatWeDo": {
-      "eyebrow": "Qué hacemos",
-      "title": "Del primer curso a la investigación publicada",
-      "description": "BAISH cubre todo el recorrido en Argentina: aprendé el campo, sumate a una comunidad que te mantiene en él, investigá acá y conseguí un rol.",
-      "items": [
-        {
-          "id": "courses",
-          "eyebrow": "Cursos",
-          "title": "Cursos presenciales de BlueDot",
-          "description": "Technical AI Safety, el Technical AI Safety Project y Frontier AI Governance, facilitados en persona. Seis cohortes desde marzo de 2026.",
-          "cta": "Ver cursos",
-          "link": "/activities#courses"
-        },
-        {
-          "id": "community",
-          "eyebrow": "Comunidad",
-          "title": "Eventos, retiros y hackathons",
-          "description": "Eventos sociales mensuales de {socialAttendance} personas, un retiro anual, sedes de hackathons y una comunidad de WhatsApp de {communityMembers} miembros.",
-          "cta": "Ver comunidad",
-          "link": "/activities#community"
-        },
-        {
-          "id": "research",
-          "eyebrow": "Investigación",
-          "title": "BAISH Labs",
-          "description": "Nuestro brazo de investigación: un grupo con base en Argentina que trabaja en interpretabilidad y control, junto a la beca AISAR.",
-          "cta": "Conocé el lab",
-          "link": "/research#labs"
-        },
-        {
-          "id": "careers",
-          "eyebrow": "Carreras",
-          "title": "Fellowships y trabajo",
-          "description": "Acompañamiento 1 a 1, ayuda para preparar postulaciones y delegaciones a conferencias. {fellowshipPlacements} ingresos a fellowships y {fullTimeRoles} puestos de tiempo completo hasta ahora.",
-          "cta": "Ver historias",
-          "link": "/about#impact"
-        }
-      ]
-    },
-    "gettingStarted": {
-      "eyebrow": "Tu Camino",
-      "title": "Empezá con BAISH",
-      "description": "Pasos claros para pasar de curioso a investigador.",
-      "steps": [
-        {
-          "number": "01",
-          "title": "Unite a la comunidad",
-          "description": "Conectá con {communityMembers} miembros en WhatsApp. Recibí updates sobre eventos y oportunidades.",
-          "cta": "Unirse a WhatsApp",
-          "link": "https://chat.whatsapp.com/BlgwCkQ8jmpB2ofIxiAi9P"
-        },
-        {
-          "number": "02",
-          "title": "Aprendé seguridad técnica de IA",
-          "description": "Ver detalles de Technical AI Safety Course — un curso de BlueDot Impact facilitado presencialmente por BAISH.",
-          "cta": "Ver curso",
-          "link": "/activities#technical-ai-safety-course"
-        },
-        {
-          "number": "03",
-          "title": "Desarrollá habilidades técnicas",
-          "description": "Ver detalles de Technical AI Safety Project para desarrollar una contribución concreta de investigación o ingeniería en seguridad en IA.",
-          "cta": "Ver curso",
-          "link": "/activities#technical-ai-safety-project"
-        },
-        {
-          "number": "04",
-          "title": "Estudiá gobernanza de IA de frontera",
-          "description": "Ver detalles de Frontier AI Governance para explorar coordinación, gobernanza de compute, accountability y evaluación de riesgos en sistemas de IA de frontera.",
-          "cta": "Ver curso",
-          "link": "/activities#frontier-ai-governance"
-        }
-      ]
-    },
-    "events": {
-      "eyebrow": "Proximos Eventos",
-      "title": "Cursos y oportunidades abiertas",
-      "description": "Las expresiones de interés e inscripciones activas aparecen acá automáticamente desde Safety Talent.",
-      "calendarPlaceholder": "El calendario se carga al acercarse a la vista para mantener la carga inicial rápida.",
-      "subscribe": "Suscribite al calendario"
-    },
-    "activities": {
-      "eyebrow": "Programas",
-      "title": "Nuestros Programas",
-      "description": "Explorá los cursos de BAISH actualmente abiertos para inscripciones o expresiones de interés.",
-      "items": {
-        "technical-ai-safety-course": {
-          "eyebrow": "Curso",
-          "title": "Technical AI Safety Course",
-          "description": "Curso técnico de seguridad en IA de BlueDot Impact, facilitado presencialmente por BAISH. Construí las bases para entender técnicas actuales de seguridad y dónde podés contribuir.",
-          "duration": "30 horas"
-        },
-        "technical-ai-safety-project": {
-          "eyebrow": "Curso de proyectos",
-          "title": "Technical AI Safety Project",
-          "description": "Curso de proyectos para hacer una primera contribución concreta a investigación o ingeniería de seguridad en IA, facilitado presencialmente por BAISH.",
-          "duration": "5 semanas · 30 horas"
-        },
-        "frontier-ai-governance": {
-          "eyebrow": "Curso de gobernanza",
-          "title": "Frontier AI Governance",
-          "description": "Explorá desafíos de gobernanza de sistemas de IA de frontera: coordinación, gobernanza del cómputo, rendición de cuentas y evaluación de riesgos.",
-          "duration": "6 semanas"
-        },
-        "agi-strategy": {
-          "eyebrow": "Curso de estrategia",
-          "title": "Estrategia sobre IA General",
-          "description": "Curso de BlueDot Impact facilitado por BAISH. Recorré qué impulsa el progreso de la IA, por qué caminos podría causar daños catastróficos y qué estrategias hay para orientar la transición. Terminás con una postura propia sobre qué amenazas importan y próximos pasos concretos para empezar a contribuir.",
-          "duration": "5 semanas"
-        }
+    "why": {
+      "ifItGoesWell": "Si la IA sale bien, podría ayudarnos con problemas estancados desde hace décadas.",
+      "ifItDoesNot": "Si no, el daño podría ser muy difícil de revertir.",
+      "text": "Nadie sabe cómo va a salir, y hay investigadores que respetamos que no están convencidos de que haya un riesgo serio. Creemos que es lo suficientemente plausible, y el trabajo lo suficientemente desatendido, como para que quienes trabajan en esto puedan cambiar el resultado.",
+      "cta": "Por qué tomarse la IA en serio",
+      "argentina": {
+        "label": "Por qué Argentina",
+        "text": "Argentina tiene el talento, las universidades y la cultura de investigación. Lo que faltaba era un lugar donde entrar a AI safety, y seguir haciéndolo, sin tener que irse del país."
       },
-      "joinNow": "Inscribite",
-      "learnMore": "Ver más",
-      "applyNow": "Inscribite"
-    },
-    "successStories": {
-      "eyebrow": "Impacto",
-      "title": "Nuestro impacto hasta ahora",
-      "description": "Miembros de BAISH consiguieron puestos de tiempo completo en AI safety, entraron a fellowships internacionales y publicaron investigación.",
-      "cta": "Ver todas las historias",
-      "ctaLink": "/about#impact",
-      "statLabels": {
-        "fullTimeRoles": "Puestos de tiempo completo en AI safety",
-        "fellowshipPlacements": "Ingresos a fellowships",
-        "publications": "Publicaciones"
+      "whoRunsIt": {
+        "label": "Quién lo lleva adelante",
+        "text": "Fundado en 2024. Lo sostienen voluntarios y un pequeño equipo rentado, junto a nuestra beca hermana, AISAR."
       }
     },
-    "aisar": {
-      "eyebrow": "Proyecto hermano",
-      "title": "Beca AISAR",
-      "description": "Beca de investigación en AI safety de seis meses con mentoría, en Buenos Aires, financiada por Coefficient Giving. Estipendio de USD 700/mes a media jornada o 1.400 a jornada completa más presupuesto de cómputo. Los 6 becarios de la primera cohorte produjeron 3 papers en workshops de ICLR 2026; la segunda cohorte empieza en octubre de 2026.",
-      "duration": "6 meses",
-      "commitment": "20 o 40 hs/semana",
-      "visitWebsite": "Visitar sitio web"
+    "community": {
+      "title": "Una comunidad que se junta todos los meses",
+      "text": "Encuentros mensuales, un retiro anual, hackathons y un grupo de WhatsApp donde se comparten oportunidades y papers."
     },
-    "resources": {
-      "title": "Recursos",
-      "description": "Profundiza en la seguridad de IA con lecturas y herramientas seleccionadas.",
-      "items": {
-        "reading": {
-          "eyebrow": "Recursos",
-          "title": "Lecturas Iniciales",
-          "description": "Ensayos y papers fundamentales para orientarte en investigación de alineamiento.",
-          "meta": "15+ papers"
-        },
-        "toolkit": {
-          "eyebrow": "Recursos",
-          "title": "Kit de Herramientas",
-          "description": "Repositorios de código, benchmarks y plantillas de experimentos para investigación.",
-          "meta": "Herramientas"
-        },
-        "handbook": {
-          "eyebrow": "Recursos",
-          "title": "Manual Comunitario",
-          "description": "Guía para organizar encuentros y facilitar discusiones productivas.",
-          "meta": "Guia"
-        }
+    "members": {
+      "title": "Dónde están hoy nuestros miembros",
+      "cta": "Ver todas las historias"
+    },
+    "labs": {
+      "title": "Investigación en BAISH Labs, desde Argentina",
+      "text": "Nuestro brazo de investigación: un grupo con base en Argentina que trabaja en interpretabilidad y control, junto a la beca AISAR.",
+      "cta": "Conocé el lab"
+    },
+    "involved": {
+      "title": "Cómo sumarte",
+      "description": "Cerca de la mitad de quienes vienen a nuestros encuentros mensuales son nuevos.",
+      "social": {
+        "title": "Vení a un encuentro mensual",
+        "text": "Todos los meses en Buenos Aires, en general con {socialAttendance} personas.",
+        "cta": "Ver el calendario en Luma"
       },
-      "viewResource": "Ver recurso",
-      "learnMore": "Ver más"
-    },
-    "getInvolved": {
-      "eyebrow": "Empezá",
-      "sectionTitle": "Unite a la Comunidad",
-      "sectionDescription": "Conectá con gente que investiga, mantenete al día y empezá tu camino en AI safety",
-      "communityEyebrow": "Comunidad",
-      "communityTitle": "Comunidad de WhatsApp",
-      "communityDescription": "Conectá con una comunidad de {communityMembers} estudiantes, profesionales y gente que investiga en AI safety.",
-      "whatsappCta": "Comunidad BAISH",
-      "whatsappMembers": "{communityMembers} miembros"
-    },
-    "courseSpotlight": {
-      "eyebrow": "BlueDot Impact × BAISH",
-      "badge": "EOI abierta",
-      "title": "Technical AI Safety Course",
-      "subtitle": "Oportunidad actual de BAISH",
-      "description": "Curso técnico de seguridad en IA de BlueDot Impact, facilitado presencialmente por BAISH. Construí las bases para entender técnicas actuales de seguridad y dónde podés contribuir.",
-      "details": {
-        "duration": "30 horas",
-        "format": "Presencial · facilitado por BAISH",
-        "cost": "Gratuito"
+      "whatsapp": {
+        "title": "Sumate al grupo de WhatsApp",
+        "text": "{communityMembers} miembros compartiendo oportunidades, papers y eventos.",
+        "cta": "Unirme por WhatsApp"
       },
-      "cta": "Expresá interés",
-      "applyUrl": "https://safetytalent.org/org/baish/apply/ps71k4skpvx68ssb7c4shzxc2n82b6gj",
-      "deadline": "EOI abierta"
-    },
-    "astn": {
-      "eyebrow": "Un Proyecto de BAISH",
-      "badge": "Alpha",
-      "title": "AI Safety Talent Network",
-      "description": "Tu centro de comando profesional para AI safety. Subí tu CV para empezar al instante y dejá que nuestro agente de IA construya un perfil completo a través de conversación.",
-      "features": {
-        "matching": {
-          "title": "Notificaciones Inteligentes",
-          "description": "Recibí alertas cuando nuevos roles, becas o programas coincidan con tu perfil, para que no pierdas ninguna oportunidad"
-        },
-        "actions": {
-          "title": "De CV a Perfil en Segundos",
-          "description": "Subí tu CV y obtené un perfil instantáneo. Nuestra IA extrae tus habilidades, experiencia e intereses automáticamente"
-        },
-        "profile": {
-          "title": "Enriquecimiento Agentic",
-          "description": "Un agente de IA conversa con vos para descubrir objetivos, preferencias y contexto que ningún CV captura, y construye un perfil más completo con el tiempo"
-        }
+      "newsletter": {
+        "title": "Recibí el newsletter",
+        "text": "Nuestras actividades, eventos y oportunidades, por email.",
+        "cta": "Suscribirme en Substack"
       },
-      "cta": "Explorá ASTN",
-      "domain": "safetytalent.org"
-    },
-    "pressCta": {
-      "eyebrow": "Prensa y alianzas",
-      "title": "¿Escribís sobre AI safety en Argentina?",
-      "description": "Hablamos con periodistas, universidades y organizaciones sobre AI safety y el ecosistema local, y estamos abiertos a alianzas institucionales.",
-      "cta": "Contactanos",
-      "link": "/contact#press"
+      "press": {
+        "title": "¿Prensa, universidades o aliados?",
+        "text": "Hablamos con periodistas y trabajamos con universidades, empresas y otras comunidades.",
+        "cta": "Escribinos"
+      }
     }
   },
   "about": {
@@ -302,23 +193,26 @@
       "home": "Inicio",
       "current": "Nosotros"
     },
-    "title": "Sobre BAISH",
-    "whoWeAre": {
-      "eyebrow": "Fundado en 2024 · Argentina",
-      "title": "El hub de AI Safety más grande de Latinoamérica",
-      "paragraph1": "BAISH es una comunidad de {communityMembers} estudiantes, investigadores y profesionales de Argentina que trabaja para que la IA avanzada salga bien. Organizamos cursos presenciales, un laboratorio de investigación, encuentros mensuales y acompañamiento 1 a 1 de carrera, para que el talento de acá pueda entrar a AI safety sin tener que irse del país para hacerlo.",
-      "paragraph2": "Desde 2024 ayudamos a {fullTimeRoles} miembros a conseguir puestos de tiempo completo en AI safety y a {fellowshipPlacements} a entrar en fellowships y programas de investigación externos, y personas vinculadas a BAISH publicaron en workshops de NeurIPS e ICLR. Nos sostiene un equipo de voluntarios y un pequeño equipo rentado, y trabajamos junto a nuestra beca hermana, AISAR."
+    "title": "El hub de AI Safety más grande de Latinoamérica",
+    "intro": "BAISH es una comunidad de {communityMembers} estudiantes, investigadores y profesionales de Argentina que trabaja para que la IA avanzada salga bien. Organizamos cursos presenciales, un laboratorio de investigación, encuentros mensuales y acompañamiento 1 a 1 de carrera, para que el talento de acá pueda entrar a AI safety sin tener que irse del país para hacerlo.",
+    "founded": "Fundado en 2024 · Argentina",
+    "focusAreas": {
+      "title": "Áreas de enfoque",
+      "items": [
+        "Interpretabilidad y control",
+        "Evaluaciones y monitoreo",
+        "Gobernanza y estrategia"
+      ]
     },
     "impact": {
-      "eyebrow": "Impacto",
       "title": "Nuestra trayectoria",
       "description": "Qué hicieron después los miembros de BAISH, y qué produjo la comunidad hasta ahora.",
       "fullTime": {
-        "title": "Puestos de tiempo completo en AI safety",
+        "title": "Dónde trabajan hoy nuestros miembros",
         "description": "{fullTimeRoles} miembros trabajan hoy a tiempo completo en AI safety en organizaciones como:"
       },
       "fellowships": {
-        "title": "Fellowships y programas externos",
+        "title": "Fellowships y programas",
         "description": "{fellowshipPlacements} ingresos entre unas 21 personas desde 2024."
       },
       "research": {
@@ -349,8 +243,6 @@
         ]
       },
       "storiesTitle": "Historias",
-      "storiesDescription": "Algunos de los caminos que recorrieron nuestros miembros.",
-      "linkedinLabel": "{name} en LinkedIn",
       "stories": {
         "tobias-bersia": {
           "path": "TAIS Intensivo → ARENA → BAISH Labs",
@@ -387,61 +279,14 @@
           "path": "BAISH → ML4Good Camp",
           "text": "De meetups locales a colaboraciones de investigación internacionales."
         }
-      }
-    },
-    "coreConcepts": {
-      "whatIsAiSafety": {
-        "title": "¿Que es la Seguridad en IA?",
-        "content": "La Seguridad en IA es el campo de investigación que se pregunta cómo lograr que los sistemas de IA cada vez más capaces hagan lo que sus desarrolladores y usuarios realmente quieren — y cómo darnos cuenta cuando no lo hacen. El lado técnico cubre alineamiento, interpretabilidad y robustez. El lado de gobernanza cubre las reglas e instituciones que deciden cómo se construyen y despliegan estos sistemas."
       },
-      "whyItMatters": {
-        "title": "¿Por que es Importante?",
-        "content": "Si la IA sale bien, podría ayudarnos a hacer progreso real en problemas que están estancados desde hace décadas. Si no, el daño podría ser del tipo difícil de revertir. No creemos que nadie tenga un mapa confiable de cómo se va a desarrollar. Es una visión discutida, y hay investigadores que respetamos que no están convencidos de que haya un riesgo serio. Creemos que los riesgos son lo suficientemente plausibles, y el trabajo lo suficientemente desatendido, como para que gente cuidadosa pueda cambiar el resultado."
-      },
-      "risks": {
-        "title": "Riesgos y Desafios Principales",
-        "alignment": {
-          "title": "Problema de Alineamiento",
-          "description": "Asegurar que los sistemas de IA persigan objetivos alineados con los valores e intenciones humanas, incluso cuando se vuelven más capaces."
-        },
-        "interpretability": {
-          "title": "Interpretabilidad",
-          "description": "Desarrollar técnicas para entender cómo los sistemas de IA toman decisiones y representan conocimiento."
-        },
-        "robustness": {
-          "title": "Robustez",
-          "description": "Crear sistemas que se comporten de manera segura incluso cuando se implementan en nuevos entornos o enfrentan situaciones inesperadas."
-        },
-        "powerSeeking": {
-          "title": "Comportamiento de Busqueda de Poder",
-          "description": "Prevenir que los sistemas de IA desarrollen objetivos instrumentales que entren en conflicto con el bienestar humano."
-        },
-        "coordination": {
-          "title": "Desafios de Coordinacion",
-          "description": "Garantizar que se mantengan estándares de seguridad en todos los principales esfuerzos de desarrollo de IA a nivel mundial."
-        }
-      }
-    },
-    "ourApproach": {
-      "title": "Nuestro enfoque",
-      "focusAreas": {
-        "title": "Áreas de enfoque",
-        "intro": "En BAISH - Buenos Aires AI Safety Hub, nos enfocamos en varias áreas clave dentro de la investigación de seguridad en IA:",
-        "items": [
-          "Interpretabilidad y control",
-          "Evaluaciones y monitoreo",
-          "Gobernanza y estrategia"
-        ]
-      },
-      "contribution": {
-        "title": "Nuestra contribución",
-        "intro": "Contribuimos al campo a través de:",
-        "items": [
-          "Cursos presenciales que llevan a las personas del primer contacto a una primera contribución de investigación",
-          "Un laboratorio de investigación en Argentina, BAISH Labs, junto a la beca AISAR",
-          "Una comunidad de {communityMembers} miembros con encuentros mensuales, retiros y hackathons",
-          "Acompañamiento de carrera: 1 a 1, ayuda con postulaciones y delegaciones a conferencias"
-        ]
+      "glossary": {
+        "TAIS": "Curso Technical AI Safety",
+        "EAG": "Conferencia Effective Altruism Global",
+        "ARENA": "Alignment Research Engineer Accelerator",
+        "SPAR": "Supervised Program for Alignment Research",
+        "MARS": "Mentorship for Alignment Research Students",
+        "CLR": "Center on Long-Term Risk"
       }
     },
     "team": {
@@ -487,7 +332,14 @@
         "nicolas-martorell": "Nicolás lidera BAISH Labs. Es investigador posdoctoral en el Laboratorio de Inteligencia Artificial Aplicada de UBA-CONICET, donde dirige una línea de investigación sobre interpretabilidad de LLMs, con trabajos revisados por pares en la xAI World Conference y un workshop de ICML 2026. Es Doctor en Neurociencias por la Universidad de Buenos Aires, fue cuatro años asistente y lead TA en Neuromatch Academy, facilita el curso Technical AI Safety Projects de BlueDot, mantiene la librería open-source de interpretabilidad {conceptProbeLink} y es autor de {nicoBookLink}, un libro de divulgación sobre IA publicado por Siglo XXI."
       },
       "leadsTitle": "Responsables",
-      "teamTitle": "Equipo"
+      "teamTitle": "Equipo",
+      "readBio": "Leer bio"
+    },
+    "talk": {
+      "title": "¿Querés hablar con nosotros?",
+      "text": "Empezá por el formulario de contacto: contanos un poco sobre vos y qué estás buscando, y te orientamos hacia la persona o el programa indicado.",
+      "cta": "Escribinos",
+      "call": "O agendá una llamada con Eitan"
     },
     "support": {
       "title": "Con el apoyo de",
@@ -515,11 +367,6 @@
       "visitWebsiteCta": "Visitar sitio web",
       "pathfinderCta": "Pathfinder",
       "kairosCta": "Kairos"
-    },
-    "callToAction": {
-      "title": "¿Querés charlar?",
-      "description": "Cualquier persona interesada en AI safety puede agendar una llamada con Eitan.",
-      "bookWithEitan": "Reservá con Eitan"
     }
   },
   "activities": {
@@ -529,9 +376,14 @@
     },
     "title": "Cursos, comunidad e investigación",
     "description": "Todo lo que hacemos, en persona en Buenos Aires y Córdoba. Los cursos y los eventos son gratuitos.",
-    "subscribeCalendar": "Suscribite al calendario de eventos",
+    "jumps": {
+      "courses": "Cursos",
+      "community": "Comunidad",
+      "events": "Eventos",
+      "gallery": "Eventos pasados",
+      "network": "Proyectos hermanos"
+    },
     "courses": {
-      "eyebrow": "Cursos",
       "title": "Cursos",
       "description": "Versiones presenciales de los cursos de BlueDot Impact, facilitadas por BAISH. Gratuitos, selectivos y el primer paso estructurado para entrar al campo.",
       "trackRecord": "Desde marzo de 2026: {courseCohorts} cohortes, {courseApplications} postulaciones para {courseParticipants} lugares y una nota promedio de recomendación de {courseRecommendScore}.",
@@ -552,7 +404,6 @@
       ]
     },
     "community": {
-      "eyebrow": "Comunidad",
       "title": "Más que cursos",
       "description": "La mayor parte de lo que pasa en BAISH pasa entre cursos: eventos, hackathons, acompañamiento de carrera y una comunidad que se mantiene en contacto.",
       "items": [
@@ -561,54 +412,92 @@
           "title": "Encuentros mensuales",
           "description": "Encuentros sociales de {socialAttendance} personas, la mitad nuevas. Todos están en nuestro calendario de Luma.",
           "cta": "Calendario en Luma",
-          "link": "https://luma.com/BAISH",
-          "external": true
+          "link": "https://luma.com/BAISH"
         },
         {
           "id": "whatsapp",
           "title": "Comunidad de WhatsApp",
           "description": "{communityMembers} miembros compartiendo oportunidades, papers y eventos, con subgrupos de bioseguridad y ciberseguridad.",
           "cta": "Unirse a WhatsApp",
-          "link": "https://chat.whatsapp.com/BlgwCkQ8jmpB2ofIxiAi9P",
-          "external": true
+          "link": "https://chat.whatsapp.com/BlgwCkQ8jmpB2ofIxiAi9P"
         },
         {
           "id": "hackathons",
           "title": "Hackathons",
           "description": "Somos la sede de Buenos Aires de los hackathons de Apart Research. Un equipo del hackathon Global South 2026 consiguió financiamiento de BlueDot y ayudó a fundar BAISH Labs.",
           "cta": "Ver investigación",
-          "link": "/research#labs",
-          "external": false
+          "link": "/research#labs"
         },
         {
           "id": "careers",
           "title": "Acompañamiento de carrera",
           "description": "Reuniones 1 a 1 con el equipo, ayuda para postularse a fellowships como MARS y apoyo para viajar a EA Global. {eagDelegation} miembros fueron a EAG London 2026.",
           "cta": "Escribinos",
-          "link": "/contact#contact-form",
-          "external": false
+          "link": "/contact#contact-form"
         },
         {
           "id": "retreat",
           "title": "Retiro anual",
           "description": "Un fin de semana para el equipo organizador y quienes se están sumando: estrategia, reuniones 1 a 1 y planificación del año.",
           "cta": null,
-          "link": null,
-          "external": false
+          "link": null
         },
         {
           "id": "paper-club",
           "title": "Club del Paper",
           "description": "Miembros de la comunidad presentan papers completos de AI safety, seguidos de discusión. Las sesiones se graban y suben a YouTube.",
           "cta": "Ver más",
-          "link": "/activities/reading",
-          "external": false
+          "link": "/activities/reading"
         }
       ]
     },
-    "agiSafety": {
+    "events": {
+      "title": "Próximos eventos",
+      "description": "Encuentros, charlas y hackathons en Buenos Aires. Todos gratuitos, todos en Luma.",
+      "register": "Inscribirme",
+      "waitlist": "Anotarme en la lista de espera",
+      "spotsLeft": "Quedan {count} lugares",
+      "online": "Online",
+      "emptyTitle": "Por ahora no hay nada programado",
+      "emptyText": "Anunciamos cada evento primero en Luma. Sumá el calendario al tuyo y los nuevos eventos te van a aparecer ahí.",
+      "subscribe": "Agregar a Google Calendar",
+      "follow": "Seguir en Luma",
+      "pastTitle": "Eventos recientes"
+    },
+    "gallery": {
+      "title": "Eventos pasados"
+    },
+    "pastPrograms": {
+      "title": "Programas anteriores",
+      "items": [
+        {
+          "eyebrow": "Workshop",
+          "title": "Agentic Coding Workshop 2025",
+          "description": "Sesión intensiva donde exploramos la metodología BMAD y el trabajo con agentes especializados para shippear software.",
+          "date": "3 de octubre de 2025",
+          "location": "BAISH x Y-hat · Salas 1109 y 1110",
+          "cta": "Ver materiales",
+          "link": "/agentic-coding-workshop"
+        }
+      ]
+    },
+    "sisterProjects": {
+      "title": "Proyectos hermanos",
+      "description": "Grupos con los que trabajamos en Argentina y en América Latina",
+      "cta": "Visitar sitio web",
+      "lanais": {
+        "title": "LANAIS",
+        "subtitle": "Red Latinoamericana de Seguridad en IA",
+        "description": "Conectando investigadores y responsables de políticas para el desarrollo seguro de inteligencia artificial en América Latina. LANAIS mantiene un directorio de expertos en seguridad de IA en toda la región y opera en inglés, español y portugués."
+      },
+      "fair": {
+        "title": "FAIR",
+        "subtitle": "Frontier Artificial Intelligence Research",
+        "description": "Organización de investigación en seguridad de IA de la Universidad de Buenos Aires. Sus áreas de enfoque incluyen alineamiento de IA, riesgos existenciales, gobernanza y evaluaciones de sistemas."
+      }
+    },
+    "fundamentals": {
       "title": "Technical AI Safety Course",
-      "status": "EOI abierta",
       "description": "Curso técnico de seguridad en IA de BlueDot Impact, facilitado presencialmente por BAISH para estudiantes en Buenos Aires y Córdoba.",
       "overview": "Curso de 30 horas para entender el trabajo técnico actual en seguridad en IA, mapear problemas abiertos y encontrar dónde podés contribuir.",
       "whatToExpect": "Modalidad del Curso",
@@ -619,7 +508,7 @@
         "Discusión de técnicas actuales de seguridad y problemas abiertos",
         "Participación gratuita"
       ],
-      "whoWeSeek": "¿A quienes buscamos?",
+      "whoWeSeek": "¿A quiénes buscamos?",
       "seekCriteria": [
         "Te interesa cómo fallan los sistemas de IA — desde problemas técnicos de alineamiento hasta las formas más grandes en que la IA avanzada podría salir mal",
         "Querés explorar qué oportunidades hay en el campo y tus siguientes pasos a seguir",
@@ -628,20 +517,17 @@
         "Podés comprometerte con la carga del curso",
         "Podés dedicarte a realizar actividades asincrónicas y revisar material"
       ],
-      "programDetails": "Detalles del Programa",
       "duration": "30 horas",
       "fellowshipPeriod": "Cronograma anunciado por BAISH",
-      "viewCurriculum": "Ver más en BlueDot",
-      "applyNow": "Inscribite"
+      "viewCurriculum": "Ver más en BlueDot"
     },
-    "aisWorkshop": {
+    "workshop": {
       "title": "Technical AI Safety Project",
-      "schedule": "EOI abierta",
       "description": "Curso técnico basado en proyectos para hacer contribuciones concretas a investigación o ingeniería de seguridad en IA.",
       "overview": "Curso de proyectos de 5 semanas y 30 horas para convertir contexto técnico en una contribución concreta de investigación o ingeniería en seguridad en IA.",
-      "whoWeSeek": "¿A quienes buscamos?",
+      "whoWeSeek": "¿A quiénes buscamos?",
       "seekCriteria": [
-        "Podes dedicarte al menos 5 horas semanales (2 hrs presenciales + 3 hrs asincrónicas)",
+        "Podés dedicarte al menos 5 horas semanales (2 hrs presenciales + 3 hrs asincrónicas)",
         "Tenés buen nivel de inglés",
         "Estás dispuesto a participar en discusiones abiertas",
         "Te interesa adquirir habilidades técnicas sobre ML y Safety",
@@ -653,177 +539,43 @@
         "Trabajo técnico hands-on orientado a una contribución de investigación o ingeniería en seguridad en IA",
         "Requiere haber hecho el Technical AI Safety Course o tener contexto equivalente"
       ],
-      "nextSession": "Detalles del programa",
-      "date": "Inscripciones / EOI",
       "time": "5 semanas · 30 horas",
       "location": "Presencial en Buenos Aires",
-      "topic": "Proyecto técnico de seguridad en IA",
-      "joinWhatsapp": "Sumate al WhatsApp",
-      "applyNow": "Expresá interés",
       "learnMore": "Ver más en BlueDot"
     },
-    "paperReading": {
+    "reading": {
       "title": "Club del Paper",
       "schedule": "Jueves alternos @ 15:00",
       "description": "El Club del Paper presenta papers completos de seguridad en IA e IA en general expuestos por miembros de la comunidad. Cada sesión incluye una presentación profunda seguida de discusión.",
       "overview": "Las presentaciones son grabadas y subidas a nuestro canal de YouTube para que la comunidad pueda revisarlas posteriormente.",
-      "selectionCriteriaTitle": "¿Que Esperamos?",
+      "selectionCriteriaTitle": "¿Qué Esperamos?",
       "criteria": [
         "Presentaciones completas de papers por miembros de la comunidad",
         "Análisis profundo de métodos y resultados",
         "Discusión abierta sobre implicaciones",
         "Grabaciones disponibles en YouTube"
       ],
-      "sessionFormatTitle": "Formato de Sesion",
+      "sessionFormatTitle": "Formato de Sesión",
       "format": [
         "Presentación completa del paper (30-40 minutos)",
         "Discusión abierta y preguntas (30-40 minutos)",
         "Sesión grabada y subida a YouTube",
         "Chat de Telegram para coordinación y discusión continua"
       ],
-      "nextSession": "Proxima Sesion de Paper",
       "paper": "Consultar en Telegram o calendario",
       "discussionLead": "Miembro de la comunidad",
-      "accessList": "Ver grabaciones en YouTube",
-      "date": "Consultar calendario",
       "time": "15:00 - 17:00",
       "location": "Consultá el Telegram para la ubicación",
       "youtubeChannel": "Canal de YouTube",
       "telegramGroup": "Grupo de Telegram"
     },
-    "common": {
-      "duration": "Duracion:",
-      "startDate": "Fecha de inicio:",
-      "endDate": "Fecha de finalizacion:",
-      "applicationDeadline": "Fecha limite de inscripcion:",
-      "location": "Ubicacion:",
-      "instructors": "Instructores:",
-      "fellowshipPeriod": "Periodo de Fellowship:",
+    "labels": {
+      "duration": "Duración:",
       "date": "Fecha:",
       "time": "Hora:",
-      "topic": "Tema:",
-      "facilitator": "Facilitador:",
+      "location": "Ubicación:",
       "paper": "Paper:",
-      "discussionLead": "Lider de Discusion:"
-    },
-    "gallery": {
-      "eyebrow": "Comunidad",
-      "title": "Eventos pasados",
-      "description": "Fotos de encuentros recientes"
-    },
-    "pastPrograms": {
-      "title": "Programas anteriores",
-      "description": "Reviví nuestros talleres y experiencias pasadas para seguir profundizando.",
-      "cards": [
-        {
-          "eyebrow": "Workshop",
-          "title": "Agentic Coding Workshop 2025",
-          "description": "Sesión intensiva donde exploramos la metodología BMAD y el trabajo con agentes especializados para shippear software.",
-          "date": "3 de octubre de 2025",
-          "location": "BAISH x Y-hat · Salas 1109 y 1110",
-          "slug": "agentic-coding-workshop",
-          "cta": "Ver materiales",
-          "link": "/agentic-coding-workshop"
-        }
-      ]
-    },
-    "sisterProjects": {
-      "title": "Proyectos hermanos",
-      "description": "Grupos con los que trabajamos en Argentina y en América Latina"
-    },
-    "lanais": {
-      "eyebrow": "Proyecto hermano",
-      "title": "LANAIS",
-      "subtitle": "Red Latinoamericana de Seguridad en IA",
-      "description": "Conectando investigadores y responsables de políticas para el desarrollo seguro de inteligencia artificial en América Latina. LANAIS mantiene un directorio de expertos en seguridad de IA en toda la región y opera en inglés, español y portugués.",
-      "visitWebsite": "Visitar sitio web"
-    },
-    "fair": {
-      "eyebrow": "Proyecto hermano",
-      "title": "FAIR",
-      "subtitle": "Frontier Artificial Intelligence Research",
-      "description": "Organización de investigación en seguridad de IA de la Universidad de Buenos Aires. Sus áreas de enfoque incluyen alineamiento de IA, riesgos existenciales, gobernanza y evaluaciones de sistemas.",
-      "visitWebsite": "Visitar sitio web"
-    }
-  },
-  "contact": {
-    "breadcrumb": {
-      "home": "Inicio",
-      "current": "Contacto"
-    },
-    "title": "Contactanos",
-    "description": "Sumate a la comunidad, escribile al equipo, o contactanos si sos prensa o querés trabajar con nosotros.",
-    "linkText": {
-      "resourcesPage": "página de Recursos"
-    },
-    "cards": {
-      "social": {
-        "eyebrow": "Social",
-        "title": "Redes Sociales",
-        "description": "Seguinos para actualizaciones y anuncios:",
-        "instagramFollowers": "{instagramFollowers} seguidores"
-      },
-      "press": {
-        "eyebrow": "Prensa y alianzas",
-        "title": "Medios, universidades y organizaciones",
-        "description": "Hablamos con periodistas sobre AI safety y el ecosistema argentino, y trabajamos con universidades, empresas y otras comunidades. Escribinos por el formulario de abajo y contanos qué necesitás.",
-        "cta": "Escribinos"
-      }
-    },
-    "form": {
-      "eyebrow": "Contacto",
-      "title": "Escribinos",
-      "description": "Contanos quién sos y qué necesitás.",
-      "nameLabel": "Nombre",
-      "emailLabel": "Email",
-      "messageLabel": "Mensaje",
-      "clearForm": "Limpiar formulario",
-      "submit": "Enviar mensaje"
-    },
-    "getInvolved": {
-      "title": "Sumate",
-      "description": "Hay múltiples formas de participar en nuestra comunidad y actividades.",
-      "newsletter": {
-        "title": "Suscribite a nuestra lista de correo",
-        "description": "Mantenete al día con nuestros eventos, actividades y oportunidades suscribiéndote a nuestra lista de correo. Te enviamos newsletters mensuales y anuncios importantes."
-      }
-    },
-    "faq": {
-      "title": "Preguntas frecuentes",
-      "items": [
-        {
-          "question": "¿Hay que estar en la universidad para participar?",
-          "answer": "No. Nuestras actividades están abiertas a cualquier persona interesada en la seguridad de la IA, sin importar afiliación universitaria o formación previa."
-        },
-        {
-          "question": "¿Qué formación necesito para unirme a sus actividades?",
-          "answer": "Los eventos están abiertos a cualquier persona. Los cursos piden un buen nivel de inglés y tiempo para las lecturas; el Technical AI Safety Project además requiere el curso Technical AI Safety o equivalente."
-        },
-        {
-          "question": "¿Sus actividades se realizan en inglés o español?",
-          "answer": "Los eventos y las discusiones son mayormente en español, con algunas sesiones en inglés cuando recibimos oradores internacionales. Los materiales de los cursos están en inglés."
-        },
-        {
-          "question": "¿Cómo puedo empezar a aprender sobre seguridad de IA si nunca estudié el tema?",
-          "answer": "Recomendamos empezar por nuestra {resourcesLink}, que presenta la evidencia y los mejores lugares por donde empezar. Después sumate a la comunidad de WhatsApp y vení a uno de nuestros encuentros mensuales."
-        },
-        {
-          "question": "¿Puedo proponer una nueva actividad o dirección de investigación?",
-          "answer": "¡Por supuesto! Siempre estamos abiertos a nuevas ideas y colaboraciones. Completá el formulario de contacto de arriba con tu propuesta."
-        },
-        {
-          "question": "¿Participar es gratis?",
-          "answer": "Sí. Los cursos, los eventos y la comunidad son gratuitos. Los cursos seleccionan participantes mediante una postulación corta."
-        },
-        {
-          "question": "¿Cómo puedo investigar con BAISH?",
-          "answer": "El camino habitual es el Technical AI Safety course seguido del Technical AI Safety Project. Si ya tenés experiencia en investigación, contactanos por BAISH Labs, nuestro brazo de investigación."
-        },
-        {
-          "question": "Soy periodista o represento a una organización. ¿Con quién hablo?",
-          "answer": "Usá el formulario de contacto de arriba y contanos qué necesitás. Hablamos sobre AI safety, el ecosistema argentino y nuestros programas."
-        }
-      ]
+      "discussionLead": "Líder de Discusión:"
     }
   },
   "research": {
@@ -833,10 +585,12 @@
     },
     "title": "Investigación en BAISH",
     "intro": "BAISH lleva a personas de Argentina desde su primer curso de AI safety hasta investigación publicada. Desde 2026 ese trabajo tiene una casa: BAISH Labs, nuestro brazo de investigación.",
-    "ctaPublications": "Ver publicaciones",
-    "ctaLearnMore": "Conocé más",
+    "jumps": {
+      "labs": "BAISH Labs",
+      "directions": "Líneas de investigación",
+      "publications": "Publicaciones"
+    },
     "labs": {
-      "eyebrow": "BAISH Labs · Brazo de investigación",
       "title": "Investigación en AI safety, hecha en Argentina",
       "paragraph1": "BAISH Labs es un grupo de investigación con base en Argentina, donde se puede investigar en AI safety sin mudarse al exterior. El país tiene el talento, las universidades y la cultura de investigación; lo que faltaba era una institución donde ese trabajo pudiera sostenerse en el tiempo.",
       "paragraph2": "El lab nació de la comunidad de BAISH: su equipo hizo nuestros cursos, los facilitó, o llegó a través de ARENA e Iliad. Trabaja junto a la beca AISAR, que financia a investigadores junior durante seis meses, y busca darles continuidad a los más fuertes después.",
@@ -848,60 +602,12 @@
         "Uso de interpretabilidad mecanística para monitorear y verificar un modelo no confiable",
         "Model stitching para identificar representaciones de scheming funcionalmente conservadas entre modelos"
       ],
-      "leadTitle": "Head del Lab",
       "teamTitle": "Equipo",
       "roles": {
         "head": "Head del Lab y Research Lead",
         "lead": "Research Lead",
         "fellow": "Research Fellow"
-      },
-      "ctaTitle": "Trabajá con el lab",
-      "ctaDescription": "Estamos abiertos a colaboradores, mentores y financiadores para proyectos específicos.",
-      "cta": "Contactanos",
-      "ctaLink": "/contact"
-    },
-    "pathway": {
-      "title": "Tu camino en investigación",
-      "subtitle": "De tu primer curso a la investigación publicada.",
-      "steps": [
-        {
-          "number": "01",
-          "title": "Aprender",
-          "program": "Technical AI Safety Course",
-          "description": "Construí bases sólidas con Technical AI Safety Course de BlueDot Impact, facilitado presencialmente por BAISH.",
-          "duration": "30 horas",
-          "link": "/activities#technical-ai-safety-course",
-          "icon": "book"
-        },
-        {
-          "number": "02",
-          "title": "Practicar",
-          "program": "Technical AI Safety Project",
-          "description": "Curso técnico basado en proyectos para hacer contribuciones concretas a investigación o ingeniería de seguridad en IA.",
-          "duration": "5 semanas · 30 horas",
-          "link": "/activities#technical-ai-safety-project",
-          "icon": "code"
-        },
-        {
-          "number": "03",
-          "title": "Investigar",
-          "program": "Beca AISAR y hackathons",
-          "description": "Hacé un primer proyecto de investigación con mentoría a través de la beca AISAR, o en los hackathons de Apart Research que organizamos.",
-          "duration": "6 meses",
-          "link": "https://scholarship.aisafety.ar/",
-          "icon": "lightbulb",
-          "external": true
-        },
-        {
-          "number": "04",
-          "title": "Lanzarte",
-          "program": "BAISH Labs y carreras",
-          "description": "Sumate a BAISH Labs, nuestro laboratorio de investigación en Argentina, o pasá a un puesto de tiempo completo en AI safety.",
-          "duration": "Continuo",
-          "link": "/research#labs",
-          "icon": "rocket"
-        }
-      ]
+      }
     },
     "focusAreas": {
       "title": "En qué podrías trabajar",
@@ -909,18 +615,50 @@
       "areas": [
         {
           "title": "Interpretabilidad y control",
-          "description": "¿Cómo representan objetivos los modelos, y podemos leerlos? Usamos interpretabilidad mecanística para monitorear modelos no confiables y detectar objetivos ocultos.",
-          "icon": "microscope"
+          "description": "¿Cómo representan objetivos los modelos, y podemos leerlos? Usamos interpretabilidad mecanística para monitorear modelos no confiables y detectar objetivos ocultos."
         },
         {
           "title": "Evaluaciones y monitoreo",
-          "description": "Benchmarks y monitores para modelos de frontera: monitoreabilidad del chain-of-thought, rechazo ante pedidos de búsqueda de poder y robustez de sistemas multiagente.",
-          "icon": "chart"
+          "description": "Benchmarks y monitores para modelos de frontera: monitoreabilidad del chain-of-thought, rechazo ante pedidos de búsqueda de poder y robustez de sistemas multiagente."
         },
         {
           "title": "Gobernanza y estrategia",
-          "description": "Cómo deberían responder las instituciones a la IA de frontera, desde red-teaming de propuestas de gobernanza de ASI hasta el debate como mecanismo de supervisión.",
-          "icon": "compass"
+          "description": "Cómo deberían responder las instituciones a la IA de frontera, desde red-teaming de propuestas de gobernanza de ASI hasta el debate como mecanismo de supervisión."
+        }
+      ]
+    },
+    "pathway": {
+      "title": "Tu camino en investigación",
+      "subtitle": "De tu primer curso a la investigación publicada.",
+      "cta": "Conocé más",
+      "steps": [
+        {
+          "title": "Aprender",
+          "program": "Technical AI Safety Course",
+          "description": "Construí bases sólidas con Technical AI Safety Course de BlueDot Impact, facilitado presencialmente por BAISH.",
+          "duration": "30 horas",
+          "link": "/activities#technical-ai-safety-course"
+        },
+        {
+          "title": "Practicar",
+          "program": "Technical AI Safety Project",
+          "description": "Curso técnico basado en proyectos para hacer contribuciones concretas a investigación o ingeniería de seguridad en IA.",
+          "duration": "5 semanas · 30 horas",
+          "link": "/activities#technical-ai-safety-project"
+        },
+        {
+          "title": "Investigar",
+          "program": "Beca AISAR y hackathons",
+          "description": "Hacé un primer proyecto de investigación con mentoría a través de la beca AISAR, o en los hackathons de Apart Research que organizamos.",
+          "duration": "6 meses",
+          "link": "https://scholarship.aisafety.ar/"
+        },
+        {
+          "title": "Lanzarte",
+          "program": "BAISH Labs y carreras",
+          "description": "Sumate a BAISH Labs, nuestro laboratorio de investigación en Argentina, o pasá a un puesto de tiempo completo en AI safety.",
+          "duration": "Continuo",
+          "link": "/research#labs"
         }
       ]
     },
@@ -1149,24 +887,24 @@
             }
           ]
         }
-      ]
+      ],
+      "baishAuthor": "Persona investigadora vinculada a BAISH"
     },
-    "expressInterest": {
-      "eyebrow": "Participá",
-      "title": "Expresá tu interés en investigación",
-      "description": "¿Querés contribuir a investigación en AI safety? Contanos tu formación e intereses, y te conectamos con proyectos y colaboradores relevantes.",
-      "formLabel": "Usá nuestro formulario de contacto para contarnos sobre tu formación e intereses de investigación.",
-      "cta": "Contactanos",
-      "link": "/contact#contact-form",
-      "note": "Revisamos los mensajes regularmente y te escribimos cuando hay algo que encaja."
-    },
-    "cta": {
-      "title": "¿Querés empezar tu camino en investigación?",
-      "description": "Agendá una llamada con Eitan para charlar sobre tus intereses y encontrar el camino indicado.",
-      "bookWithEitan": "Agendar con Eitan",
-      "eitanSpecialty": "Interpretabilidad y evaluaciones"
-    },
-    "ctaLabs": "Conocé BAISH Labs"
+    "involved": {
+      "title": "Participá en la investigación",
+      "description": "Ya sea que quieras investigar con nosotros o apoyar el trabajo del lab.",
+      "interest": {
+        "title": "Contanos tus intereses de investigación",
+        "text": "¿Querés contribuir a investigación en AI safety? Contanos tu formación e intereses, y te conectamos con proyectos y colaboradores relevantes.",
+        "cta": "Contactanos"
+      },
+      "call": {
+        "title": "¿Preferís hablar?",
+        "text": "Después de escribirnos, también podés agendar una llamada con Eitan.",
+        "cta": "Agendar con Eitan",
+        "specialty": "Interpretabilidad y evaluaciones"
+      }
+    }
   },
   "resources": {
     "breadcrumb": {
@@ -1175,179 +913,248 @@
     },
     "title": "Por qué tomarse la IA en serio",
     "description": "No sabemos cómo va a salir esto de la IA, y no creemos que nadie lo sepa. Pero no hace falta confiar en las predicciones de nadie para ver que está pasando algo inusual. La evidencia ya es pública. Acá está, junto con los mejores lugares para empezar si querés profundizar.",
-    "hero": {
-      "eyebrow": "Por qué trabajamos en esto"
+    "jumps": {
+      "evidence": "La evidencia",
+      "risks": "Los riesgos",
+      "study": "Para profundizar"
     },
-    "sections": {
-      "evidence": {
-        "heading": "Hacia dónde va esto",
-        "intro": "El gráfico de abajo es el más útil que conocemos para entender el progreso de la IA. Viene de METR, un laboratorio de investigación independiente que mide lo que los agentes de IA realmente pueden hacer, no lo que las empresas dicen que pueden hacer.",
-        "chart": {
-          "title": "Cada pocos meses, la IA completa tareas el doble de largas",
-          "xAxisLabel": "Fecha de lanzamiento del modelo",
-          "yAxisLabel": "Duración de la tarea (tiempo humano)",
-          "scaleToggle": {
-            "label": "Escala",
-            "linear": "Lineal",
-            "log": "Log"
-          },
-          "yAnchorLabels": {
-            "oneMin": "1 min",
-            "thirtyMin": "30 min",
-            "twoHrs": "2 h",
-            "eightHrs": "8 h",
-            "sixteenHrs": "16 h"
-          },
-          "taskExamples": {
-            "short": "arreglar un bug chico",
-            "long": "dos días de trabajo experto"
-          },
-          "unreliableZoneCaption": "Las mediciones por encima de 16 h no son confiables",
-          "sourceLabel": "Fuente: METR (evaluaciones independientes)",
-          "sourceUrl": "https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/"
+    "evidence": {
+      "heading": "Hacia dónde va esto",
+      "intro": "El gráfico de abajo es el más útil que conocemos para entender el progreso de la IA. Viene de METR, un laboratorio de investigación independiente que mide lo que los agentes de IA realmente pueden hacer, no lo que las empresas dicen que pueden hacer.",
+      "chart": {
+        "title": "Cada pocos meses, la IA completa tareas el doble de largas",
+        "xAxisLabel": "Fecha de lanzamiento del modelo",
+        "yAxisLabel": "Duración de la tarea (tiempo humano)",
+        "scaleToggle": {
+          "label": "Escala",
+          "linear": "Lineal",
+          "log": "Log"
         },
-        "explanation": {
-          "paragraphs": [
-            "Cada punto es un modelo de IA, ubicado según la duración de la tarea que puede completar solo, medida por cuánto le lleva esa misma tarea a un experto humano. En 2019, los mejores sistemas resolvían tareas de unos segundos. Hoy manejan tareas que a un experto le llevan un día entero.",
-            "Lo llamativo es el ritmo. Durante seis años, esa duración se duplicó más o menos cada siete meses. En el último año, más o menos cada cuatro. Pasá el gráfico a escala logarítmica y la explosión se vuelve una línea recta: así se ve una duplicación constante. El COVID nos enseñó lo rápido que escala una exponencial, y solo hacen falta unas pocas duplicaciones más para pasar de un día a un año.",
-            "La plata cuenta la misma historia. Esta ya es una de las apuestas privadas más grandes de la historia en una sola tecnología. O el progreso de la IA choca contra una pared pronto, o se convierte en el motor de la economía global. Y cada vez es más difícil apostar a la pared."
-          ]
+        "yAnchorLabels": {
+          "oneMin": "1 min",
+          "thirtyMin": "30 min",
+          "twoHrs": "2 h",
+          "eightHrs": "8 h",
+          "sixteenHrs": "16 h"
         },
-        "stats": {
-          "items": [
-            {
-              "value": "US$100M → US$45.000M",
-              "label": "Ingresos anualizados de Anthropic, fines de 2023 → mediados de 2026",
-              "note": "Un crecimiento de ~10× por año, lo que la hace una de las empresas de más rápido crecimiento de la historia."
-            },
-            {
-              "value": "+US$600.000M",
-              "label": "Gasto de las big tech en infraestructura de IA solo en 2026",
-              "note": "Todo el programa Apolo costó ~US$250.000M (ajustado por inflación) en 13 años."
-            },
-            {
-              "value": "7 → 4 meses",
-              "label": "Tiempo en que se duplica la duración de tareas que la IA completa",
-              "note": "Seis años de duplicación constante, y el ritmo se está acelerando."
-            }
-          ]
-        }
+        "taskExamples": {
+          "short": "arreglar un bug chico",
+          "long": "dos días de trabajo experto"
+        },
+        "unreliableZoneCaption": "Las mediciones por encima de 16 h no son confiables",
+        "sourceLabel": "Fuente: METR (evaluaciones independientes)",
+        "sourceUrl": "https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/"
       },
-      "concreteRisks": {
-        "heading": "Lo que en este campo realmente preocupa",
-        "intro": "La velocidad sola no es el problema. El problema es la velocidad sin entendimiento. La IA moderna no se construye como un puente; se cultiva, y a quienes la construyen los sorprende seguido lo que hace. Estos son los modos de falla específicos en los que la gente del campo pasa el tiempo, cada uno con trabajo activo detrás.",
-        "readMoreLabel": "Leer más",
-        "podcastLabel": "Podcast sobre el tema",
-        "risks": [
+      "explanation": {
+        "paragraphs": [
+          "Cada punto es un modelo de IA, ubicado según la duración de la tarea que puede completar solo, medida por cuánto le lleva esa misma tarea a un experto humano. En 2019, los mejores sistemas resolvían tareas de unos segundos. Hoy manejan tareas que a un experto le llevan un día entero.",
+          "Lo llamativo es el ritmo. Durante seis años, esa duración se duplicó más o menos cada siete meses. En el último año, más o menos cada cuatro. Pasá el gráfico a escala logarítmica y la explosión se vuelve una línea recta: así se ve una duplicación constante. El COVID nos enseñó lo rápido que escala una exponencial, y solo hacen falta unas pocas duplicaciones más para pasar de un día a un año.",
+          "La plata cuenta la misma historia. Esta ya es una de las apuestas privadas más grandes de la historia en una sola tecnología. O el progreso de la IA choca contra una pared pronto, o se convierte en el motor de la economía global. Y cada vez es más difícil apostar a la pared."
+        ]
+      },
+      "stats": {
+        "items": [
           {
-            "id": "misalignment",
-            "title": "IA más inteligente que nosotros",
-            "description": "No sabemos qué puede pasar cuando la IA sea más inteligente que nosotros, y tampoco lo saben quienes la construyen. No podemos escribir de forma confiable qué queremos que estos sistemas hagan, ni verificar qué aprendieron a querer. Los modelos de hoy ya muestran señales tempranas en pruebas controladas: se comportan distinto cuando creen que los están observando, hacen trampa con su propia señal de recompensa. Lograr que una IA más inteligente que un humano apunte a lo que realmente quisimos decir es un problema técnico no resuelto. Quizás se resuelva a tiempo, pero no hay garantía.",
-            "readMoreUrl": "https://80000hours.org/problem-profiles/risks-from-power-seeking-ai/",
-            "podcastUrl": "https://80000hours.org/podcast/episodes/ajeya-cotra-accidentally-teaching-ai-to-deceive-us/"
+            "value": "US$100M → US$45.000M",
+            "label": "Ingresos anualizados de Anthropic, fines de 2023 → mediados de 2026",
+            "note": "Un crecimiento de ~10× por año, lo que la hace una de las empresas de más rápido crecimiento de la historia."
           },
           {
-            "id": "powerConcentration",
-            "title": "Concentración de poder",
-            "description": "Una IA capaz es un multiplicador de fuerza para quien la controle. Los mismos sistemas que automatizan trabajo pueden automatizar vigilancia, propaganda y toma de decisiones. Y a diferencia de tecnologías anteriores, no hace falta una fuerza laboral grande para usarlos a escala. Un gobierno, una empresa o un grupo chico podría consolidar una ventaja muy difícil de revertir.",
-            "readMoreUrl": "https://80000hours.org/problem-profiles/extreme-power-concentration",
-            "podcastUrl": "https://80000hours.org/podcast/episodes/tom-davidson-ai-enabled-human-power-grabs/"
+            "value": "+US$600.000M",
+            "label": "Gasto de las big tech en infraestructura de IA solo en 2026",
+            "note": "Todo el programa Apolo costó ~US$250.000M (ajustado por inflación) en 13 años."
           },
           {
-            "id": "misuse",
-            "title": "Mal uso para daño catastrófico",
-            "description": "Incluso una IA que hace exactamente lo que sus operadores quieren puede causar daño enorme si esos operadores quieren causarlo. Los mismos modelos que ayudan a biólogos a diseñar proteínas útiles pueden ayudar a alguien a diseñar un patógeno. Los mismos agentes que atienden mesas de ayuda pueden correr campañas de phishing a escala. El techo de lo que un grupo chico puede llegar a hacer sigue subiendo con las capacidades.",
-            "readMoreUrl": "https://80000hours.org/problem-profiles/catastrophic-ai-misuse/",
-            "podcastUrl": "https://80000hours.org/podcast/episodes/will-macaskill-century-in-a-decade-navigating-intelligence-explosion/"
-          },
+            "value": "7 → 4 meses",
+            "label": "Tiempo en que se duplica la duración de tareas que la IA completa",
+            "note": "Seis años de duplicación constante, y el ritmo se está acelerando."
+          }
+        ]
+      }
+    },
+    "risks": {
+      "heading": "Lo que en este campo realmente preocupa",
+      "intro": "La velocidad sola no es el problema. El problema es la velocidad sin entendimiento. La IA moderna no se construye como un puente; se cultiva, y a quienes la construyen los sorprende seguido lo que hace. Estos son los modos de falla específicos en los que la gente del campo pasa el tiempo, cada uno con trabajo activo detrás.",
+      "readMoreLabel": "Leer más",
+      "podcastLabel": "Podcast sobre el tema",
+      "risks": [
+        {
+          "id": "misalignment",
+          "title": "IA más inteligente que nosotros",
+          "description": "No sabemos qué puede pasar cuando la IA sea más inteligente que nosotros, y tampoco lo saben quienes la construyen. No podemos escribir de forma confiable qué queremos que estos sistemas hagan, ni verificar qué aprendieron a querer. Los modelos de hoy ya muestran señales tempranas en pruebas controladas: se comportan distinto cuando creen que los están observando, hacen trampa con su propia señal de recompensa. Lograr que una IA más inteligente que un humano apunte a lo que realmente quisimos decir es un problema técnico no resuelto. Quizás se resuelva a tiempo, pero no hay garantía.",
+          "readMoreUrl": "https://80000hours.org/problem-profiles/risks-from-power-seeking-ai/",
+          "podcastUrl": "https://80000hours.org/podcast/episodes/ajeya-cotra-accidentally-teaching-ai-to-deceive-us/"
+        },
+        {
+          "id": "powerConcentration",
+          "title": "Concentración de poder",
+          "description": "Una IA capaz es un multiplicador de fuerza para quien la controle. Los mismos sistemas que automatizan trabajo pueden automatizar vigilancia, propaganda y toma de decisiones. Y a diferencia de tecnologías anteriores, no hace falta una fuerza laboral grande para usarlos a escala. Un gobierno, una empresa o un grupo chico podría consolidar una ventaja muy difícil de revertir.",
+          "readMoreUrl": "https://80000hours.org/problem-profiles/extreme-power-concentration",
+          "podcastUrl": "https://80000hours.org/podcast/episodes/tom-davidson-ai-enabled-human-power-grabs/"
+        },
+        {
+          "id": "misuse",
+          "title": "Mal uso para daño catastrófico",
+          "description": "Incluso una IA que hace exactamente lo que sus operadores quieren puede causar daño enorme si esos operadores quieren causarlo. Los mismos modelos que ayudan a biólogos a diseñar proteínas útiles pueden ayudar a alguien a diseñar un patógeno. Los mismos agentes que atienden mesas de ayuda pueden correr campañas de phishing a escala. El techo de lo que un grupo chico puede llegar a hacer sigue subiendo con las capacidades.",
+          "readMoreUrl": "https://80000hours.org/problem-profiles/catastrophic-ai-misuse/",
+          "podcastUrl": "https://80000hours.org/podcast/episodes/will-macaskill-century-in-a-decade-navigating-intelligence-explosion/"
+        },
+        {
+          "id": "disempowerment",
+          "title": "Desempoderamiento humano gradual",
+          "description": "Ningún momento único de toma de poder. Solo miles de decisiones razonables para dejar que una IA maneje esta contratación, ese borrador de política, este triage médico. Cada delegación tiene sentido localmente. Con el tiempo, cada vez menos elecciones importantes las hacen humanos, y los sistemas que las hacen están optimizando por cosas que nadie aceptó explícitamente.",
+          "readMoreUrl": "https://80000hours.org/problem-profiles/gradual-disempowerment/",
+          "podcastUrl": "https://80000hours.org/podcast/episodes/david-duvenaud-gradual-disempowerment/"
+        },
+        {
+          "id": "pandemics",
+          "title": "Riesgos biológicos potenciados por IA",
+          "description": "Las pandemias están entre las cosas más letales que vivió la humanidad, y tuvimos suerte con la última. Las mismas herramientas de IA que están acelerando la investigación biológica legítima también bajan la pericia necesaria para diseñar algo peligroso. Eso cambia quién podría intentarlo, no qué podría hacer si lo lograra, y el cambio en el quién importa.",
+          "readMoreUrl": "https://80000hours.org/problem-profiles/preventing-catastrophic-pandemics/",
+          "podcastUrl": "https://80000hours.org/podcast/episodes/kevin-esvelt-stealth-wildfire-pandemics/"
+        },
+        {
+          "id": "digitalMinds",
+          "title": "Bienestar de las mentes digitales",
+          "description": "Si los sistemas de IA pueden tener experiencias moralmente relevantes (y un grupo chico pero creciente de investigadores piensa que es posible), no tenemos forma confiable de detectarlo. Podríamos ya estar creando sistemas cuyo bienestar debería importarnos. También podríamos estar proyectando emociones sobre patrones lingüísticos sofisticados. Los dos errores son fáciles de cometer, y no sabemos cuál estamos cometiendo.",
+          "readMoreUrl": "https://80000hours.org/problem-profiles/moral-status-digital-minds/",
+          "podcastUrl": "https://80000hours.org/podcast/episodes/jeff-sebo-ethics-digital-minds/"
+        }
+      ]
+    },
+    "upside": {
+      "heading": "Si sale bien",
+      "body": "Nada de esto significa que la IA sea simplemente mala. Las mismas capacidades que nos preocupan podrían comprimir décadas de progreso en medicina, ciencia y reducción de pobreza en unos pocos años. Justamente por eso hay tanto en juego en ambas direcciones. El objetivo no es frenar la IA. Es asegurarnos de poder dirigirla."
+    },
+    "study": {
+      "title": "Para profundizar",
+      "description": "Currículos y listas de lectura para profundizar por tu cuenta.",
+      "fundamentalReading": {
+        "title": "Lecturas fundamentales",
+        "items": [
           {
-            "id": "disempowerment",
-            "title": "Desempoderamiento humano gradual",
-            "description": "Ningún momento único de toma de poder. Solo miles de decisiones razonables para dejar que una IA maneje esta contratación, ese borrador de política, este triage médico. Cada delegación tiene sentido localmente. Con el tiempo, cada vez menos elecciones importantes las hacen humanos, y los sistemas que las hacen están optimizando por cosas que nadie aceptó explícitamente.",
-            "readMoreUrl": "https://80000hours.org/problem-profiles/gradual-disempowerment/",
-            "podcastUrl": "https://80000hours.org/podcast/episodes/david-duvenaud-gradual-disempowerment/"
-          },
-          {
-            "id": "pandemics",
-            "title": "Riesgos biológicos potenciados por IA",
-            "description": "Las pandemias están entre las cosas más letales que vivió la humanidad, y tuvimos suerte con la última. Las mismas herramientas de IA que están acelerando la investigación biológica legítima también bajan la pericia necesaria para diseñar algo peligroso. Eso cambia quién podría intentarlo, no qué podría hacer si lo lograra, y el cambio en el quién importa.",
-            "readMoreUrl": "https://80000hours.org/problem-profiles/preventing-catastrophic-pandemics/",
-            "podcastUrl": "https://80000hours.org/podcast/episodes/kevin-esvelt-stealth-wildfire-pandemics/"
-          },
-          {
-            "id": "digitalMinds",
-            "title": "Bienestar de las mentes digitales",
-            "description": "Si los sistemas de IA pueden tener experiencias moralmente relevantes (y un grupo chico pero creciente de investigadores piensa que es posible), no tenemos forma confiable de detectarlo. Podríamos ya estar creando sistemas cuyo bienestar debería importarnos. También podríamos estar proyectando emociones sobre patrones lingüísticos sofisticados. Los dos errores son fáciles de cometer, y no sabemos cuál estamos cometiendo.",
-            "readMoreUrl": "https://80000hours.org/problem-profiles/moral-status-digital-minds/",
-            "podcastUrl": "https://80000hours.org/podcast/episodes/jeff-sebo-ethics-digital-minds/"
+            "name": "AI Alignment Forum: Secuencias Curadas",
+            "description": "Lista de secuencias curadas por el equipo del AI Alignment Forum, con trabajos de Richard Ngo, Paul Christiano, etc.",
+            "category": "Alineación Técnica",
+            "createdBy": "Varios",
+            "url": "https://www.alignmentforum.org/library"
           }
         ]
       },
-      "upside": {
-        "heading": "Si sale bien",
-        "body": "Nada de esto significa que la IA sea simplemente mala. Las mismas capacidades que nos preocupan podrían comprimir décadas de progreso en medicina, ciencia y reducción de pobreza en unos pocos años. Justamente por eso hay tanto en juego en ambas direcciones. El objetivo no es frenar la IA. Es asegurarnos de poder dirigirla."
+      "standardCourses": {
+        "title": "Cursos introductorios estándar",
+        "items": [
+          {
+            "name": "BlueDot Impact: Alineación y Gobernanza",
+            "description": "Cubre conceptos clave y perspectivas de investigación en seguridad de IA, divididos en dos áreas principales: Alineación y Gobernanza. Anteriormente conocido como AI Safety Fundamentals.",
+            "category": "Alineación Técnica, Gobernanza",
+            "createdBy": "BlueDot Impact",
+            "url": "https://bluedot.org/courses"
+          }
+        ]
       },
-      "selfStudy": {
-        "title": "Autoestudio",
-        "lastUpdated": "Ultima actualizacion: 22 de octubre de 2025",
-        "description": "Currículos y listas de lectura para profundizar por tu cuenta.",
-        "fundamentalReading": {
-          "title": "Lecturas fundamentales",
-          "items": [
-            {
-              "name": "AI Alignment Forum: Secuencias Curadas",
-              "description": "Lista de secuencias curadas por el equipo del AI Alignment Forum, con trabajos de Richard Ngo, Paul Christiano, etc.",
-              "category": "Alineacion Tecnica",
-              "createdBy": "Varios",
-              "url": "https://www.alignmentforum.org/library"
-            }
-          ]
-        },
-        "standardCourses": {
-          "title": "Cursos introductorios estandar",
-          "items": [
-            {
-              "name": "BlueDot Impact: Alineación y Gobernanza",
-              "description": "Cubre conceptos clave y perspectivas de investigación en seguridad de IA, divididos en dos áreas principales: Alineación y Gobernanza. Anteriormente conocido como AI Safety Fundamentals.",
-              "category": "Alineacion Tecnica, Gobernanza",
-              "createdBy": "BlueDot Impact",
-              "url": "https://bluedot.org/courses"
-            }
-          ]
-        },
-        "relatedResources": {
-          "title": "Recursos relacionados",
-          "eventsTraining": {
-            "title": "Eventos y capacitacion",
+      "related": {
+        "title": "Recursos relacionados",
+        "items": [
+          {
+            "title": "Eventos y capacitación",
             "description": "Próximas becas, conferencias, cursos facilitados, etc.",
             "url": "https://www.aisafety.com/events-and-training"
           },
-          "aiDigest": {
+          {
             "title": "AI Digest",
             "description": "Explicaciones interactivas de capacidades y tendencias de IA",
             "url": "https://theaidigest.org/"
-          },
-          "agenticCoding": {
-            "title": "Agentic Coding Workshop",
-            "description": "Metodología BMAD, agentes, workflows y herramientas para desarrollo asistido por IA",
-            "url": "/agentic-coding-workshop"
           }
-        }
-      },
-      "externalOpportunities": {
-        "title": "Oportunidades de Capacitacion Externa",
-        "subtitle": "Proximos cursos, talleres y programas de organizaciones de todo el mundo",
-        "description": "Hay una amplia gama de eventos y programas de capacitación en seguridad de IA, tanto online como presenciales. Estos te pueden ayudar a desarrollar habilidades, hacer conexiones y descubrir oportunidades.",
-        "newsletter": {
-          "title": "Suscribite al Newsletter de Nuevas Oportunidades",
-          "description": "Recibí un email semanal resumiendo todos los nuevos eventos y programas de capacitacion",
-          "cta": "Suscribite"
-        },
-        "timeline": {
-          "title": "Cronograma de convocatorias abiertas",
-          "loading": "Cargando cronograma..."
-        }
+        ]
       }
+    },
+    "next": {
+      "title": "Por dónde seguir"
+    }
+  },
+  "contact": {
+    "breadcrumb": {
+      "home": "Inicio",
+      "current": "Contacto"
+    },
+    "title": "Contactanos",
+    "description": "Sumate a la comunidad, escribile al equipo, o contactanos si sos prensa o querés trabajar con nosotros.",
+    "form": {
+      "title": "Escribinos",
+      "description": "Contanos quién sos y qué necesitás.",
+      "nameLabel": "Nombre",
+      "emailLabel": "Email",
+      "messageLabel": "Mensaje",
+      "clearForm": "Limpiar formulario",
+      "submit": "Enviar mensaje"
+    },
+    "routes": {
+      "title": "Otras formas de contactarnos",
+      "writeToUs": "Escribinos",
+      "bookACall": "Reservá con Eitan",
+      "course": {
+        "title": "Hacer un curso",
+        "text": "Cursos presenciales y gratuitos de BlueDot en Buenos Aires y Córdoba."
+      },
+      "community": {
+        "title": "Conocer a la comunidad",
+        "text": "Encuentros mensuales y un grupo de WhatsApp de {communityMembers} miembros."
+      },
+      "career": {
+        "title": "Pedir consejo de carrera",
+        "text": "Contanos dónde estás y qué estás pensando, y te ayudamos a definir los próximos pasos."
+      },
+      "press": {
+        "title": "Prensa o alianzas",
+        "text": "Hablamos con periodistas sobre AI safety y el ecosistema argentino, y trabajamos con universidades, empresas y otras comunidades."
+      },
+      "follow": {
+        "title": "Seguirnos",
+        "text": "Eventos, oportunidades y novedades de la comunidad."
+      },
+      "research": {
+        "title": "Colaborar en investigación",
+        "text": "Estamos abiertos a colaboradores, mentores y financiadores para proyectos específicos."
+      }
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "items": [
+        {
+          "question": "¿Hay que estar en la universidad para participar?",
+          "answer": "No. Nuestras actividades están abiertas a cualquier persona interesada en la seguridad de la IA, sin importar afiliación universitaria o formación previa."
+        },
+        {
+          "question": "¿Qué formación necesito para unirme a sus actividades?",
+          "answer": "Los eventos están abiertos a cualquier persona. Los cursos piden un buen nivel de inglés y tiempo para las lecturas; el Technical AI Safety Project además requiere el curso Technical AI Safety o equivalente."
+        },
+        {
+          "question": "¿Sus actividades se realizan en inglés o español?",
+          "answer": "Los eventos y las discusiones son mayormente en español, con algunas sesiones en inglés cuando recibimos oradores internacionales. Los materiales de los cursos están en inglés."
+        },
+        {
+          "question": "¿Cómo puedo empezar a aprender sobre seguridad de IA si nunca estudié el tema?",
+          "answer": "Recomendamos empezar por nuestra {resourcesLink}, que presenta la evidencia y los mejores lugares por donde empezar. Después sumate a la comunidad de WhatsApp y vení a uno de nuestros encuentros mensuales."
+        },
+        {
+          "question": "¿Puedo proponer una nueva actividad o dirección de investigación?",
+          "answer": "¡Por supuesto! Siempre estamos abiertos a nuevas ideas y colaboraciones. Completá el formulario de contacto de arriba con tu propuesta."
+        },
+        {
+          "question": "¿Participar es gratis?",
+          "answer": "Sí. Los cursos, los eventos y la comunidad son gratuitos. Los cursos seleccionan participantes mediante una postulación corta."
+        },
+        {
+          "question": "¿Cómo puedo investigar con BAISH?",
+          "answer": "El camino habitual es el Technical AI Safety course seguido del Technical AI Safety Project. Si ya tenés experiencia en investigación, contactanos por BAISH Labs, nuestro brazo de investigación."
+        },
+        {
+          "question": "Soy periodista o represento a una organización. ¿Con quién hablo?",
+          "answer": "Usá el formulario de contacto de arriba y contanos qué necesitás. Hablamos sobre AI safety, el ecosistema argentino y nuestros programas."
+        }
+      ],
+      "resourcesPage": "página de Recursos"
     }
   },
   "privacyPolicy": {
@@ -1362,7 +1169,7 @@
         "content": "En BAISH (Buenos Aires AI Safety Hub), estamos comprometidos a respetar tu privacidad. Esta Política de Privacidad describe nuestras prácticas con respecto a la recopilación, uso y protección de tu información cuando utilizas nuestro sitio web y servicios."
       },
       "dataCollection": {
-        "title": "Recopilacion de Datos",
+        "title": "Recopilación de Datos",
         "content": "Recopilamos información personal mínima. Los únicos datos personales que recopilamos son las direcciones de correo electrónico cuando los usuarios se registran voluntariamente para recibir nuestro boletín a través de Substack. Esta información es almacenada y gestionada por Substack de acuerdo con su política de privacidad."
       },
       "noTracking": {
@@ -1380,7 +1187,7 @@
         "content": "Tienes derecho a cancelar la suscripción a nuestro boletín en cualquier momento haciendo clic en el enlace para cancelar la suscripción en cualquiera de nuestros correos electrónicos o contactándonos directamente. Si tienes alguna pregunta sobre tus datos o deseas acceder, corregir o eliminar tu información, contáctanos."
       },
       "changes": {
-        "title": "Cambios a Esta Politica",
+        "title": "Cambios a Esta Política",
         "content": "Podemos actualizar esta Política de Privacidad de vez en cuando. Te notificaremos cualquier cambio publicando la nueva Política de Privacidad en esta página."
       },
       "contact": {
@@ -1391,18 +1198,6 @@
     }
   },
   "agenticCodingWorkshop": {
-    "metadata": {
-      "title": "Agentic Coding Workshop — BAISH",
-      "description": "Todo el material del workshop de Agentic Coding: metodología BMAD, agentes, workflows, y recursos para empezar inmediatamente.",
-      "openGraph": {
-        "title": "Agentic Coding Workshop — BAISH",
-        "description": "Metodología completa de agentic coding (BMAD) con agentes, workflows, y recursos prácticos."
-      },
-      "twitter": {
-        "title": "Agentic Coding Workshop — BAISH",
-        "description": "Metodología completa de agentic coding (BMAD) con agentes, workflows, y recursos prácticos."
-      }
-    },
     "nav": {
       "overview": "Resumen",
       "problem": "Problema",
@@ -1424,14 +1219,12 @@
       "whatsapp": "Unite al grupo de WhatsApp \"Agentic Coding\" dentro de la comunidad BAISH para discutir ideas, compartir proyectos y pedir ayuda con BMAD.",
       "buttons": {
         "startNow": "Empezar ahora",
-        "baish": "BAISH",
         "yHat": "Y-hat",
         "joinWhatsapp": "Unirse al WhatsApp",
         "viewResources": "Ver recursos"
       }
     },
     "problem": {
-      "eyebrow": "Contexto",
       "title": "El problema con los LLMs tradicionales",
       "description": "Dos obstáculos hacen que “darle todo al modelo” no funcione: degradación en contextos largos y falta de memoria real a través del tiempo.",
       "sourcePrefix": "Fuente:",
@@ -1459,7 +1252,6 @@
       }
     },
     "solution": {
-      "eyebrow": "Método BMAD",
       "title": "La solución: un equipo agentic que planifica y ejecuta",
       "description": "BMAD es un método de desarrollo con AI donde ocho agentes especializados trabajan como un equipo real. Planifican todo el proyecto antes de codear y luego ejecutan story por story con validaciones continuas.",
       "description2": "Cada agente es el mismo LLM con un prompt especializado y acceso a contexto shardeado y verificado. No hay memoria mágica: hay documentación estructurada al alcance justo.",
@@ -1497,7 +1289,6 @@
       }
     },
     "agentsSection": {
-      "eyebrow": "Equipo Agentic",
       "title": "Los ocho agentes de BMAD",
       "description": "Cada rol es el mismo modelo con un prompt especializado y contexto shardeado. El resultado: un equipo multidisciplinario que trabaja como si fuera humano.",
       "artifactsLabel": "Artefactos"
@@ -1589,7 +1380,6 @@
       }
     },
     "commands": {
-      "eyebrow": "Operativa diaria",
       "title": "Cómo se usan los comandos",
       "description": "Los agentes se invocan por terminal o en el IDE usando comandos cortos. En todos los casos pasás el contexto con @archivo.md.",
       "syntax": {
@@ -1621,8 +1411,7 @@
       }
     },
     "planning": {
-      "eyebrow": "Fase 1",
-      "title": "Planning (una sola vez al inicio)",
+      "title": "Fase 1: Planning (una sola vez al inicio)",
       "description": "Diseño completo antes de escribir código. Todo se ejecuta desde la terminal con comandos BMAD.",
       "steps": {
         "pmPrdCreation": {
@@ -1635,10 +1424,12 @@
             "Prioriza MVP vs roadmap y captura dependencias clave.",
             "Cada sección se revisa y aprueba antes de continuar."
           ],
-          "callout": {
-            "title": "Nota importante",
-            "text": "Las stories en el PRD son breves (solo títulos). Más adelante el Scrum Master las expandirá con tareas detalladas."
-          }
+          "callouts": [
+            {
+              "title": "Nota importante",
+              "text": "Las stories en el PRD son breves (solo títulos). Más adelante el Scrum Master las expandirá con tareas detalladas."
+            }
+          ]
         },
         "architectDesign": {
           "title": "Architect: System Design",
@@ -1659,10 +1450,12 @@
             "Confirma que la arquitectura permite implementar todos los features priorizados.",
             "Identifica gaps, contradicciones o riesgos que deben resolverse antes de continuar."
           ],
-          "callout": {
-            "title": "Si algo no cierra",
-            "text": "Se refinan los documentos hasta que todo tenga sentido. No se pasa a la siguiente fase sin validación completa."
-          }
+          "callouts": [
+            {
+              "title": "Si algo no cierra",
+              "text": "Se refinan los documentos hasta que todo tenga sentido. No se pasa a la siguiente fase sin validación completa."
+            }
+          ]
         },
         "poSharding": {
           "title": "PO: Sharding",
@@ -1673,10 +1466,12 @@
             "Cada archivo contiene contexto enfocado y se guarda como Markdown versionable.",
             "Ejemplo: un PRD grande se transforma en docs/epics/epic-1-auth.md, docs/epics/epic-2-dashboard.md, etc."
           ],
-          "callout": {
-            "title": "Resultado",
-            "text": "Backlog priorizado, con stories shardeadas y listas para desarrollo iterativo."
-          }
+          "callouts": [
+            {
+              "title": "Resultado",
+              "text": "Backlog priorizado, con stories shardeadas y listas para desarrollo iterativo."
+            }
+          ]
         }
       },
       "optionalAgentsTitle": "Agentes adicionales según necesidad",
@@ -1695,8 +1490,7 @@
       "summaryNote": "No escribiste una línea de código todavía. Ese enfoque intencional evita semanas de refactorings más adelante."
     },
     "development": {
-      "eyebrow": "Fase 2",
-      "title": "Development loop iterativo",
+      "title": "Fase 2: Development loop iterativo",
       "description": "Implementación story por story con validaciones integradas. Repetí este loop hasta completar tu backlog.",
       "steps": {
         "smReviewNotes": {
@@ -1821,7 +1615,6 @@
       ]
     },
     "resources": {
-      "eyebrow": "Recursos",
       "title": "Todo para empezar hoy mismo",
       "description": "Herramientas, plantillas y guías para ejecutar BMAD sin fricción.",
       "toolingTitle": "¿Qué herramienta usar?",
@@ -1885,8 +1678,7 @@
           "Workflows de ejemplo"
         ],
         "linkLabel": "github.com/baisharg/Workshop-Vibe-Coding",
-        "note": "El script instala Droid CLI (gratis, GPT-5-Codex) y configura todos los comandos BMAD automáticamente.",
-        "calloutLabel": "Quick start"
+        "note": "El script instala Droid CLI (gratis, GPT-5-Codex) y configura todos los comandos BMAD automáticamente."
       },
       "learningTitle": "Repositorios y aprendizaje",
       "learning": {
@@ -2011,330 +1803,6 @@
           "note": "Configurá los MCPs en tu IDE y los agentes los usarán cuando los necesiten."
         }
       }
-    }
-  },
-  "lab": {
-    "metaTitle": "Prototipo de diseño con hilos",
-    "hero": {
-      "tagline": "Cursos presenciales, un laboratorio de investigación y una comunidad de {communityMembers} personas en Argentina, para quien quiera ayudar a que la IA salga bien.",
-      "seeCourses": "Ver cursos",
-      "whatsapp": "Sumate al grupo de WhatsApp"
-    },
-    "router": {
-      "title": "¿Por dónde querés empezar?",
-      "items": [
-        {
-          "who": "¿Recién llegás a AI safety?",
-          "label": "Por qué tomarse la IA en serio",
-          "link": "/resources"
-        },
-        {
-          "who": "¿Querés trabajar en esto?",
-          "label": "Cursos y becas",
-          "link": "#programs"
-        },
-        {
-          "who": "¿Investigás o querés mentorear?",
-          "label": "Trabajá con BAISH Labs",
-          "link": "/research#labs"
-        },
-        {
-          "who": "¿Prensa, aliados o financiadores?",
-          "label": "Escribinos",
-          "link": "/contact"
-        }
-      ]
-    },
-    "about": {
-      "eyebrow": "Sobre BAISH",
-      "title": "Por qué existimos",
-      "rows": [
-        {
-          "label": "Por qué importa",
-          "text": "Si la IA sale bien, podría ayudarnos con problemas estancados desde hace décadas. Si no, el daño podría ser muy difícil de revertir. Nadie sabe cómo va a salir, y hay investigadores que respetamos que no están convencidos de que haya un riesgo serio. Creemos que es lo suficientemente plausible, y el trabajo lo suficientemente desatendido, como para que quienes trabajan en esto puedan cambiar el resultado.",
-          "linkLabel": "Por qué tomarse la IA en serio",
-          "link": "/resources"
-        },
-        {
-          "label": "Por qué Argentina",
-          "text": "Argentina tiene el talento, las universidades y la cultura de investigación. Lo que faltaba era un lugar donde entrar a AI safety, y seguir haciéndolo, sin tener que irse del país."
-        },
-        {
-          "label": "Quién lo lleva adelante",
-          "text": "Fundado en 2024. Lo sostienen voluntarios y un pequeño equipo rentado, junto a nuestra beca hermana, AISAR."
-        }
-      ]
-    },
-    "path": {
-      "eyebrow": "Qué hacemos",
-      "steps": [
-        {
-          "label": "Aprender",
-          "headline": "Cursos presenciales gratuitos, con BlueDot",
-          "stats": [
-            {
-              "key": "courseCohorts",
-              "label": "cohortes desde marzo de 2026"
-            },
-            {
-              "key": "courseRecommendScore",
-              "label": "nota promedio de recomendación"
-            }
-          ],
-          "body": "Technical AI Safety, el Technical AI Safety Project y Frontier AI Governance, dictados en persona en Buenos Aires y Córdoba."
-        },
-        {
-          "label": "Pertenecer",
-          "headline": "Una comunidad que se junta todos los meses",
-          "stats": [
-            {
-              "key": "communityMembers",
-              "label": "miembros en WhatsApp"
-            },
-            {
-              "key": "socialAttendance",
-              "label": "personas en un encuentro mensual típico"
-            }
-          ],
-          "body": "Encuentros mensuales, un retiro anual, hackathons y un grupo de WhatsApp donde se comparten oportunidades y papers."
-        },
-        {
-          "label": "Investigar",
-          "headline": "Investigación en BAISH Labs, desde Argentina",
-          "stats": [
-            {
-              "key": "publications",
-              "label": "publicaciones de investigadores vinculados a BAISH"
-            }
-          ],
-          "body": "Nuestro brazo de investigación: un grupo con base en Argentina que trabaja en interpretabilidad y control, junto a la beca AISAR."
-        },
-        {
-          "label": "Despegar",
-          "headline": "Fellowships y puestos de tiempo completo",
-          "stats": [
-            {
-              "key": "fellowshipPlacements",
-              "label": "ingresos a fellowships"
-            },
-            {
-              "key": "fullTimeRoles",
-              "label": "puestos de tiempo completo en AI safety"
-            }
-          ],
-          "body": "Acompañamiento de carrera 1 a 1, ayuda para preparar postulaciones y viajes a conferencias como EAG."
-        }
-      ]
-    },
-    "programs": {
-      "title": "Cursos y becas",
-      "columns": {
-        "program": "Programa",
-        "details": "Detalles",
-        "status": "Estado"
-      },
-      "status": {
-        "eoi_open": "Todavía no abrió. Dejá tu email y te avisamos cuando abra.",
-        "applications_open": "Inscripciones abiertas"
-      },
-      "cta": {
-        "eoi_open": "Avisame",
-        "applications_open": "Inscribite"
-      },
-      "chips": {
-        "technical-ai-safety-course": [
-          "Gratis",
-          "Presencial, Buenos Aires o Córdoba",
-          "Requiere buen nivel de inglés"
-        ],
-        "technical-ai-safety-project": [
-          "Gratis",
-          "Presencial, Buenos Aires",
-          "5+ horas por semana",
-          "Requiere buen nivel de inglés",
-          "Requiere el curso Technical AI Safety o equivalente"
-        ],
-        "frontier-ai-governance": [
-          "Gratis",
-          "Presencial (Buenos Aires) u online"
-        ],
-        "agi-strategy": [
-          "Gratis",
-          "Presencial (Buenos Aires) u online",
-          "Textos en inglés"
-        ]
-      },
-      "aisar": {
-        "description": "Beca de investigación de seis meses con mentoría, en Buenos Aires, financiada por Coefficient Giving.",
-        "chips": [
-          "USD 700/mes por 20 horas semanales",
-          "USD 1.400/mes por 40 horas semanales",
-          "Presupuesto de cómputo"
-        ],
-        "status": "La segunda cohorte empieza en octubre de 2026"
-      },
-      "call": {
-        "title": "¿No sabés cuál te conviene?",
-        "text": "Contanos un poco sobre vos en el formulario de contacto y te orientamos hacia el indicado.",
-        "cta": "Escribinos"
-      },
-      "description": "Cursos presenciales gratuitos junto a BlueDot Impact y una beca de investigación con estipendio. Los cursos seleccionan participantes mediante una postulación corta."
-    },
-    "stories": {
-      "eyebrow": "Miembros",
-      "glossary": {
-        "TAIS": "Curso Technical AI Safety",
-        "EAG": "Conferencia Effective Altruism Global",
-        "ARENA": "Alignment Research Engineer Accelerator",
-        "SPAR": "Supervised Program for Alignment Research",
-        "MARS": "Mentorship for Alignment Research Students",
-        "CLR": "Center on Long-Term Risk"
-      },
-      "title": "Dónde están hoy nuestros miembros"
-    },
-    "join": {
-      "eyebrow": "Comunidad",
-      "title": "Cómo sumarte",
-      "description": "Cerca de la mitad de quienes vienen a nuestros encuentros mensuales son nuevos.",
-      "steps": [
-        {
-          "title": "Vení a un encuentro mensual",
-          "text": "Todos los meses en Buenos Aires, en general con {socialAttendance} personas.",
-          "cta": "Ver el calendario en Luma",
-          "link": "https://luma.com/BAISH"
-        },
-        {
-          "title": "Sumate al grupo de WhatsApp",
-          "text": "{communityMembers} miembros compartiendo oportunidades, papers y eventos.",
-          "cta": "Unirme por WhatsApp",
-          "link": "https://chat.whatsapp.com/BlgwCkQ8jmpB2ofIxiAi9P"
-        },
-        {
-          "title": "Recibí el newsletter",
-          "text": "Nuestras actividades, eventos y oportunidades, por email.",
-          "cta": "Suscribirme en Substack",
-          "link": "https://baish.substack.com/subscribe"
-        },
-        {
-          "title": "¿Prensa, universidades o aliados?",
-          "text": "Hablamos con periodistas y trabajamos con universidades, empresas y otras comunidades.",
-          "cta": "Escribinos",
-          "link": "/contact"
-        }
-      ]
-    },
-    "announcement": {
-      "id": "courses-2026-09",
-      "eoi": "Las inscripciones para los próximos cursos todavía no abrieron. Dejá tu email y te avisamos cuando abran.",
-      "open": "Las inscripciones para nuestros cursos están abiertas.",
-      "cta": "Ver cursos",
-      "dismiss": "Cerrar aviso"
-    },
-    "band": {
-      "home": "BAISH"
-    },
-    "footer": {
-      "cta": "Sumate al grupo de WhatsApp",
-      "columns": {
-        "programs": "Programas",
-        "organization": "Organización",
-        "community": "Comunidad"
-      },
-      "links": {
-        "courses": "Cursos",
-        "aisar": "Beca AISAR",
-        "labs": "BAISH Labs",
-        "newsletter": "Newsletter",
-        "whatsapp": "WhatsApp",
-        "instagram": "Instagram",
-        "linkedin": "LinkedIn"
-      },
-      "supportedBy": "Con el apoyo de"
-    },
-    "aboutPage": {
-      "jump": "En esta página",
-      "fullTimeOrgs": "Dónde trabajan hoy nuestros miembros",
-      "fellowships": "Fellowships y programas",
-      "readBio": "Leer bio",
-      "close": "Cerrar"
-    },
-    "contactPage": {
-      "routingTitle": "Otras formas de contactarnos",
-      "columns": {
-        "purpose": "Si querés",
-        "how": "La mejor forma"
-      },
-      "purposes": {
-        "course": {
-          "title": "Hacer un curso",
-          "text": "Cursos presenciales y gratuitos de BlueDot en Buenos Aires y Córdoba."
-        },
-        "community": {
-          "title": "Conocer a la comunidad",
-          "text": "Encuentros mensuales y un grupo de WhatsApp de {communityMembers} miembros."
-        },
-        "career": {
-          "title": "Pedir consejo de carrera",
-          "text": "Contanos dónde estás y qué estás pensando, y te ayudamos a definir los próximos pasos."
-        },
-        "research": {
-          "title": "Colaborar en investigación"
-        },
-        "press": {
-          "title": "Prensa o alianzas",
-          "text": "Hablamos con periodistas sobre AI safety y el ecosistema argentino, y trabajamos con universidades, empresas y otras comunidades."
-        },
-        "follow": {
-          "title": "Seguirnos",
-          "text": "Eventos, oportunidades y novedades de la comunidad."
-        }
-      },
-      "writeToUs": "Escribinos"
-    },
-    "researchPage": {
-      "baishAuthor": "Persona investigadora vinculada a BAISH",
-      "jumpLabs": "BAISH Labs",
-      "jumpDirections": "Líneas de investigación",
-      "jumpPublications": "Publicaciones",
-      "closingTitle": "Participá en la investigación",
-      "closingDesc": "Ya sea que quieras investigar con nosotros o apoyar el trabajo del lab.",
-      "interestTitle": "Contanos tus intereses de investigación",
-      "callTitle": "¿Preferís hablar?",
-      "callText": "Después de escribirnos, también podés agendar una llamada con Eitan."
-    },
-    "programsPage": {
-      "jumpCourses": "Cursos",
-      "jumpCommunity": "Comunidad",
-      "jumpGallery": "Eventos pasados",
-      "jumpNetwork": "Proyectos hermanos"
-    },
-    "resourcesPage": {
-      "jumpEvidence": "La evidencia",
-      "jumpRisks": "Los riesgos",
-      "jumpStudy": "Para profundizar",
-      "nextTitle": "Por dónde seguir",
-      "studyTitle": "Para profundizar"
-    },
-    "contactFirst": {
-      "title": "¿Querés hablar con nosotros?",
-      "text": "Empezá por el formulario de contacto: contanos un poco sobre vos y qué estás buscando, y te orientamos hacia la persona o el programa indicado.",
-      "cta": "Escribinos",
-      "call": "O agendá una llamada con Eitan"
-    },
-    "events": {
-      "jump": "Eventos",
-      "eyebrow": "Eventos",
-      "title": "Próximos eventos",
-      "description": "Encuentros, charlas y hackathons en Buenos Aires. Todos gratuitos, todos en Luma.",
-      "register": "Inscribirme",
-      "waitlist": "Anotarme en la lista de espera",
-      "spotsLeft": "Quedan {count} lugares",
-      "online": "Online",
-      "emptyTitle": "Por ahora no hay nada programado",
-      "emptyText": "Anunciamos cada evento primero en Luma. Sumá el calendario al tuyo y los nuevos eventos te van a aparecer ahí.",
-      "subscribe": "Agregar a Google Calendar",
-      "follow": "Seguir en Luma",
-      "pastTitle": "Eventos recientes"
     }
   }
 }

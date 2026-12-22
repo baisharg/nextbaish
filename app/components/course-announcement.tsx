@@ -1,12 +1,10 @@
-import { AnnouncementBar } from "./announcement-bar";
-import { SmartLink } from "./smart-link";
 import type { Dictionary } from "@/app/[locale]/dictionaries";
 import { getCourseOpportunities } from "@/app/data/course-opportunities";
 import type { AppLocale } from "@/i18n.config";
+import { AnnouncementBar } from "./announcement-bar";
+import { SmartLink } from "./smart-link";
 
-/**
- * Course announcement above a page, shown only while applications are open. Before that, the programs table already says when courses open.
- */
+/** Strip above every page while applications for any course are open. */
 export async function CourseAnnouncement({
   locale,
   dict,
@@ -14,17 +12,15 @@ export async function CourseAnnouncement({
   locale: AppLocale;
   dict: Dictionary;
 }) {
-  const t = dict.lab.announcement;
+  const t = dict.announcement;
   const courses = await getCourseOpportunities();
-  const anyOpen = courses.some((c) => c.status === "applications_open");
-  if (!anyOpen) return null;
+  if (!courses.some((course) => course.status === "applications_open")) return null;
 
   return (
     <AnnouncementBar id={`${t.id}-open`} dismissLabel={t.dismiss}>
       {t.open}{" "}
-      <SmartLink href="/#programs" locale={locale} className="lab-link">
+      <SmartLink href="/#programs" locale={locale} className="link">
         {t.cta}
-        <span aria-hidden="true">→</span>
       </SmartLink>
     </AnnouncementBar>
   );

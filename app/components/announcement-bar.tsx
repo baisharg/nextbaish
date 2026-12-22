@@ -40,12 +40,12 @@ export function AnnouncementBar({
   };
 
   return (
-    <aside className="lab-announcement" aria-label={dismissLabel}>
-      <div className="lab-wrap lab-announcement-inner">
-        <p>{children}</p>
+    <aside className="bg-tint text-ink">
+      <div className="wrap flex items-center justify-between gap-4 py-2">
+        <p className="small">{children}</p>
         <button
           type="button"
-          className="lab-announcement-close"
+          className="-mr-2 cursor-pointer p-2 text-2xl leading-none"
           onClick={dismiss}
           aria-label={dismissLabel}
         >

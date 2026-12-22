@@ -1,5 +1,3 @@
-import type { AppLocale } from "@/i18n.config";
-
 export const COURSE_OPPORTUNITY_IDS = [
   "technical-ai-safety-course",
   "technical-ai-safety-project",
@@ -12,7 +10,7 @@ export type CourseOpportunityStatus = "eoi_open" | "applications_open";
 
 export type CourseOpportunity = {
   id: CourseOpportunityId;
-  /** Only picks the status chip and CTA label; the link is always `eoiUrl`. */
+  /** Only picks how the course is shown; the link is always `eoiUrl`. */
   status: CourseOpportunityStatus;
   /**
    * The course's expression-of-interest form on ASTN. Its "Redirect to"
@@ -31,28 +29,6 @@ export type CourseOpportunity = {
 export function resolveApplyUrl(opportunity: CourseOpportunity): string {
   return opportunity.eoiUrl;
 }
-
-export const COURSE_OPPORTUNITY_CTA_LABELS = {
-  en: {
-    eoi_open: "Express interest",
-    applications_open: "Apply",
-  },
-  es: {
-    eoi_open: "Expresá interés",
-    applications_open: "Inscribite",
-  },
-} satisfies Record<AppLocale, Record<CourseOpportunityStatus, string>>;
-
-export const COURSE_OPPORTUNITY_STATUS_LABELS = {
-  en: {
-    eoi_open: "Expression of interest open",
-    applications_open: "Applications open",
-  },
-  es: {
-    eoi_open: "EOI abierta",
-    applications_open: "Inscripciones abiertas",
-  },
-} satisfies Record<AppLocale, Record<CourseOpportunityStatus, string>>;
 
 export const COURSE_OPPORTUNITIES_REVALIDATE_SECONDS = 60 * 60;
 
@@ -107,6 +83,14 @@ export async function getCourseOpportunities(): Promise<
   } catch {
     return FALLBACK_COURSE_OPPORTUNITIES;
   }
+}
+
+export async function getCourseOpportunity(
+  id: CourseOpportunityId,
+): Promise<CourseOpportunity> {
+  const courses = await getCourseOpportunities();
+  // Every id has a fallback entry, so it is always there
+  return courses.find((course) => course.id === id)!;
 }
 
 function mergeCourseOpportunities(payload: unknown): readonly CourseOpportunity[] {

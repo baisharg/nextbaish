@@ -1,57 +1,56 @@
 import Image from "next/image";
 import type { Dictionary } from "@/app/[locale]/dictionaries";
+import { LUMA_CALENDAR_URL } from "@/app/constants/links";
 import {
   getPastEvents,
   getUpcomingEvents,
   LUMA_GOOGLE_CALENDAR_URL,
   type LumaEvent,
 } from "@/app/data/luma";
-import { LUMA_CALENDAR_URL } from "@/app/constants/links";
 import type { AppLocale } from "@/i18n.config";
+import { SmartLink } from "./smart-link";
 
 const INTL_LOCALE: Record<AppLocale, string> = { en: "en-US", es: "es-AR" };
 
+/** From here down, a low number of free spots is worth mentioning */
+const FEW_SPOTS = 20;
+
 /** Date parts in the event's own timezone, in the page's language */
 function dateParts(event: LumaEvent, locale: AppLocale) {
-  const fmt = (options: Intl.DateTimeFormatOptions) =>
+  const format = (date: string, options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(INTL_LOCALE[locale], {
       timeZone: event.timezone,
       ...options,
-    });
-  const start = new Date(event.startAt);
-  const end = new Date(event.endAt);
-  const time = fmt({ hour: "2-digit", minute: "2-digit", hour12: false });
+    }).format(new Date(date));
+  const time: Intl.DateTimeFormatOptions = {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  };
   return {
-    day: fmt({ day: "numeric" }).format(start),
-    month: fmt({ month: "short" }).format(start).replace(".", ""),
-    weekday: fmt({ weekday: "short" }).format(start).replace(".", ""),
-    time: `${time.format(start)}–${time.format(end)}`,
-    short: fmt({ day: "numeric", month: "short", year: "numeric" })
-      .format(start)
-      .replace(".", ""),
+    day: format(event.startAt, { weekday: "short", day: "numeric", month: "short" }),
+    time: `${format(event.startAt, time)}–${format(event.endAt, time)}`,
+    full: format(event.startAt, { day: "numeric", month: "short", year: "numeric" }),
   };
 }
 
-function Cover({ event, size }: { event: LumaEvent; size: number }) {
-  if (!event.coverUrl) {
-    return <div className="lab-event-cover lab-event-cover-empty" aria-hidden="true" />;
-  }
+function Cover({ event, className }: { event: LumaEvent; className: string }) {
+  if (!event.coverUrl) return null;
   return (
     <Image
-      className="lab-event-cover"
       src={event.coverUrl}
       alt=""
-      width={size}
-      height={size}
-      sizes={`${size}px`}
+      width={160}
+      height={160}
+      sizes="220px"
+      className={`photo aspect-square shrink-0 ${className}`}
     />
   );
 }
 
 /**
- * Upcoming events from the BAISH Luma calendar, as a list hung on a single
- * thread (a knot per event), with a strip of recent events below. With
- * nothing scheduled, it says so and offers the calendar subscription.
+ * Upcoming events from the BAISH Luma calendar, then a few recent ones. With
+ * nothing scheduled, it says so; the calendar can be followed either way.
  */
 export async function LumaEvents({
   locale,
@@ -60,117 +59,101 @@ export async function LumaEvents({
   locale: AppLocale;
   dict: Dictionary;
 }) {
-  const t = dict.lab.events;
-  const [upcoming, past] = await Promise.all([
-    getUpcomingEvents(6),
-    getPastEvents(3),
-  ]);
-
-  const subscribe = (
-    <div className="lab-events-actions">
-      <a
-        className="lab-button lab-button-sm"
-        href={LUMA_GOOGLE_CALENDAR_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {t.subscribe}
-        <span aria-hidden="true">↗</span>
-      </a>
-      <a
-        className="lab-link lab-link-sm"
-        href={LUMA_CALENDAR_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {t.follow}
-        <span aria-hidden="true">↗</span>
-      </a>
-    </div>
-  );
+  const t = dict.activities.events;
+  const [upcoming, past] = await Promise.all([getUpcomingEvents(6), getPastEvents(3)]);
 
   return (
-    <div className="lab-events">
+    <div>
       {upcoming.length > 0 ? (
-        <ol className="lab-events-list">
+        <ol className="rows">
           {upcoming.map((event) => {
-            const d = dateParts(event, locale);
+            const { day, time } = dateParts(event, locale);
             const place = event.online
               ? t.online
               : [event.venue, event.city].filter(Boolean).join(", ");
             const full = !event.registrationOpen || event.spotsRemaining === 0;
+            const fewSpots =
+              !full && event.spotsRemaining !== null && event.spotsRemaining <= FEW_SPOTS;
             return (
-              <li key={event.id} className="lab-event">
-                <time className="lab-event-date" dateTime={event.startAt}>
-                  <span className="lab-event-day">{d.day}</span>
-                  <span className="lab-event-month">
-                    {d.month}
-                    <span className="lab-event-sep"> · </span>
-                    <span className="lab-event-weekday">{d.weekday}</span>
-                  </span>
-                </time>
-                <div className="lab-event-body">
-                  <h3 className="lab-event-name">
-                    <a href={event.url} target="_blank" rel="noopener noreferrer">
+              <li
+                key={event.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 md:grid-rows-[auto_1fr]"
+              >
+                <div>
+                  <h3>
+                    <SmartLink href={event.url} locale={locale} className="hover:underline">
                       {event.name}
-                    </a>
+                    </SmartLink>
                   </h3>
-                  <p className="lab-event-meta">
-                    {d.time}
-                    {place && <> · {place}</>}
+                  <p className="mt-1">
+                    <time dateTime={event.startAt}>
+                      <strong>{day}</strong>, {time}
+                    </time>
+                    {place && ` · ${place}`}
                   </p>
-                  <div className="lab-event-foot">
-                    <a
-                      className="lab-button lab-button-sm"
-                      href={event.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${full ? t.waitlist : t.register}: ${event.name}`}
-                      data-thread-lift
-                    >
-                      {full ? t.waitlist : t.register}
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                    {!full && event.spotsRemaining !== null && event.spotsRemaining <= 20 && (
-                      <span className="lab-event-spots">
-                        {t.spotsLeft.replace("{count}", String(event.spotsRemaining))}
-                      </span>
-                    )}
-                  </div>
                 </div>
-                <Cover event={event} size={160} />
+                <Cover event={event} className="col-start-2 w-24 md:row-span-2 md:w-36" />
+                <p className="actions max-md:col-span-2 md:col-start-1 md:row-start-2">
+                  <a
+                    className="button button-small"
+                    href={event.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${full ? t.waitlist : t.register}: ${event.name}`}
+                  >
+                    {full ? t.waitlist : t.register}
+                  </a>
+                  {fewSpots && (
+                    <span className="small">
+                      {t.spotsLeft.replace("{count}", String(event.spotsRemaining))}
+                    </span>
+                  )}
+                </p>
               </li>
             );
           })}
         </ol>
       ) : (
-        <div className="lab-events-empty">
-          <p className="lab-events-empty-title">{t.emptyTitle}</p>
-          <p className="lab-body">{t.emptyText}</p>
+        <div className="prose border-y border-rule py-6">
+          <h3>{t.emptyTitle}</h3>
+          <p>{t.emptyText}</p>
         </div>
       )}
 
-      {subscribe}
+      <p className="actions mt-6">
+        <SmartLink href={LUMA_GOOGLE_CALENDAR_URL} locale={locale} className="link">
+          {t.subscribe}
+        </SmartLink>
+        <SmartLink href={LUMA_CALENDAR_URL} locale={locale} className="link">
+          {t.follow}
+        </SmartLink>
+      </p>
 
       {past.length > 0 && (
-        <div className="lab-events-past">
-          <h3 className="lab-team-heading">{t.pastTitle}</h3>
-          <ul>
+        <>
+          <h3 className="mt-12">{t.pastTitle}</h3>
+          <ul className="mt-5 grid gap-6 md:grid-cols-3">
             {past.map((event) => (
               <li key={event.id}>
-                <a href={event.url} target="_blank" rel="noopener noreferrer">
-                  <Cover event={event} size={96} />
-                  <span>
-                    <span className="lab-event-past-date">
-                      {dateParts(event, locale).short}
+                <SmartLink
+                  href={event.url}
+                  locale={locale}
+                  className="group flex gap-4 md:block"
+                >
+                  <Cover event={event} className="w-20 md:w-full" />
+                  <span className="block md:mt-3">
+                    <span className="small block text-grey">
+                      {dateParts(event, locale).full}
                     </span>
-                    <span className="lab-event-past-name">{event.name}</span>
+                    <span className="block leading-snug text-ink group-hover:underline">
+                      {event.name}
+                    </span>
                   </span>
-                </a>
+                </SmartLink>
               </li>
             ))}
           </ul>
-        </div>
+        </>
       )}
     </div>
   );
