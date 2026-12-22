@@ -13,7 +13,6 @@ import "server-only";
  */
 
 export const LUMA_CALENDAR_ID = "cal-0oFAsTn5vpwcAwb";
-export const LUMA_CALENDAR_URL = "https://luma.com/BAISH";
 /** Adds every event to the visitor's Google Calendar, kept in sync */
 export const LUMA_GOOGLE_CALENDAR_URL =
   "https://www.google.com/calendar/render?cid=http%3A%2F%2Fapi.lu.ma%2Fics%2Fget%3Fentity%3Dcalendar%26id%3D" +

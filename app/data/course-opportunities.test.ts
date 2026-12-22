@@ -4,6 +4,7 @@ import { ActivitiesEventsJsonLd } from "../components/json-ld";
 import en from "../[locale]/dictionaries/en.json";
 import es from "../[locale]/dictionaries/es.json";
 import sitemap from "../sitemap";
+import { EITAN_BOOKING_URL } from "../constants/links";
 import { SEO_CONTENT } from "../utils/seo";
 import {
   COURSE_OPPORTUNITY_CTA_LABELS,
@@ -194,8 +195,9 @@ describe("BAISH course opportunities", () => {
       "utf8",
     );
 
-    expect(aboutPage).not.toContain("https://calendly.com/gbergman-fi/30min");
-    expect(aboutPage).toContain("https://calendly.com/eitusprejer");
+    expect(EITAN_BOOKING_URL).toBe("https://calendly.com/eitusprejer");
+    expect(aboutPage).toContain("href={EITAN_BOOKING_URL}");
+    expect(aboutPage).not.toContain("calendly.com");
     expect(aboutPage).not.toContain("https://lvca.dev/meet");
   });
 });

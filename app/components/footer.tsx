@@ -4,7 +4,7 @@ import { ScrollToButton } from "./scroll-to-button";
 import type { AppLocale } from "@/i18n.config";
 import type { Dictionary } from "@/app/[locale]/dictionaries";
 import { withLocale } from "@/app/utils/locale";
-import { ORGANIZATION_LINKEDIN_URL } from "@/app/constants/social-links";
+import { ORGANIZATION_LINKEDIN_URL } from "@/app/constants/links";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Calendar03Icon,

@@ -221,3 +221,29 @@ export const SEO_CONTENT = {
     },
   },
 } as const;
+
+export type PageKey = keyof typeof SEO_CONTENT;
+
+/** Each page's path after the locale: "" is the home page */
+export const PAGE_PATHS = {
+  home: "",
+  about: "/about",
+  activities: "/activities",
+  "activities/fundamentals": "/activities/fundamentals",
+  "activities/workshop": "/activities/workshop",
+  "activities/reading": "/activities/reading",
+  research: "/research",
+  resources: "/resources",
+  contact: "/contact",
+  privacyPolicy: "/privacy-policy",
+  agenticCodingWorkshop: "/agentic-coding-workshop",
+} as const satisfies Record<PageKey, string>;
+
+/** A page's title, description, canonical URL, hreflang and social cards */
+export function pageMetadata(key: PageKey, locale: AppLocale): Metadata {
+  return generatePageMetadata({
+    ...SEO_CONTENT[key][locale],
+    path: PAGE_PATHS[key],
+    locale,
+  });
+}

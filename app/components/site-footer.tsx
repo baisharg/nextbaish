@@ -2,20 +2,18 @@ import Image from "next/image";
 import { SmartLink } from "./smart-link";
 import type { Dictionary } from "@/app/[locale]/dictionaries";
 import {
+  AISAR_URL,
+  INSTAGRAM_URL,
+  LUMA_CALENDAR_URL,
   NEWSLETTER_SUBSCRIBE_URL,
   ORGANIZATION_LINKEDIN_URL,
-} from "@/app/constants/social-links";
+  WHATSAPP_URL,
+} from "@/app/constants/links";
 import { FUNDERS } from "@/app/data/funders";
 import type { AppLocale } from "@/i18n.config";
 
-const WHATSAPP_URL = "https://chat.whatsapp.com/BlgwCkQ8jmpB2ofIxiAi9P";
-
-/**
- * Prototype footer: brand and main CTA, three link columns, and the funders
- * line. Lab pages link to each other; pages not yet redesigned link to the
- * live site.
- */
-export function LabFooter({
+/** Site footer: brand and main CTA, three link columns, and the funders line. */
+export function SiteFooter({
   locale,
   dict,
 }: {
@@ -30,7 +28,7 @@ export function LabFooter({
       title: t.columns.programs,
       links: [
         { label: t.links.courses, href: "/#programs" },
-        { label: t.links.aisar, href: "https://scholarship.aisafety.ar/" },
+        { label: t.links.aisar, href: AISAR_URL },
         { label: t.links.labs, href: "/research#labs" },
         { label: nav.resources, href: "/resources" },
       ],
@@ -48,9 +46,9 @@ export function LabFooter({
       title: t.columns.community,
       links: [
         { label: t.links.whatsapp, href: WHATSAPP_URL },
-        { label: dict.footer.luma, href: "https://luma.com/BAISH" },
+        { label: dict.footer.luma, href: LUMA_CALENDAR_URL },
         { label: t.links.newsletter, href: NEWSLETTER_SUBSCRIBE_URL },
-        { label: t.links.instagram, href: "https://www.instagram.com/baish_arg" },
+        { label: t.links.instagram, href: INSTAGRAM_URL },
         { label: t.links.linkedin, href: ORGANIZATION_LINKEDIN_URL },
       ],
     },

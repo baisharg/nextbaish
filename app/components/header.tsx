@@ -10,7 +10,6 @@ import MobileMenu from "./mobile-menu";
 import type { AppLocale } from "@/i18n.config";
 import type { Dictionary } from "@/app/[locale]/dictionaries";
 import { withLocale, buildLangSwitchHref } from "@/app/utils/locale";
-import { publicPathname } from "@/app/lab-routes";
 import { useIsomorphicLayoutEffect } from "@/app/hooks/use-isomorphic-layout-effect";
 import { usePrefersReducedMotion } from "@/app/hooks/use-prefers-reduced-motion";
 import "./header.css";
@@ -55,7 +54,7 @@ const setScrollProgress = (header: HTMLElement | null) => {
 };
 
 const HeaderComponent = ({ locale, t }: HeaderProps) => {
-  const pathname = publicPathname(usePathname() ?? "/");
+  const pathname = usePathname() ?? "/";
   const restRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const firstRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [restWidths, setRestWidths] = useState<number[]>([]);

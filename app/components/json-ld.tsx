@@ -1,5 +1,10 @@
 import type { AppLocale } from "@/i18n.config";
-import { ORGANIZATION_LINKEDIN_URL } from "@/app/constants/social-links";
+import {
+  INSTAGRAM_URL,
+  LUMA_CALENDAR_URL,
+  ORGANIZATION_LINKEDIN_URL,
+  WHATSAPP_URL,
+} from "@/app/constants/links";
 
 const BASE_URL = "https://baish.com.ar";
 
@@ -147,10 +152,10 @@ export function OrganizationJsonLd() {
       "The largest AI safety hub in Latin America. Courses, a research lab (BAISH Labs), community events and career support in Argentina.",
     foundingDate: "2024",
     sameAs: [
-      "https://chat.whatsapp.com/BlgwCkQ8jmpB2ofIxiAi9P",
+      WHATSAPP_URL,
       ORGANIZATION_LINKEDIN_URL,
-      "https://www.instagram.com/baish_arg",
-      "https://luma.com/BAISH",
+      INSTAGRAM_URL,
+      LUMA_CALENDAR_URL,
       "https://www.youtube.com/@BAISHaiSafety",
     ],
     contactPoint: {

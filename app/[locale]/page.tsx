@@ -1,50 +1,26 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import Footer from "@/app/components/footer";
-import NewsletterSignup from "@/app/components/newsletter-signup";
-import { FadeInSection } from "@/app/components/fade-in-section";
-import { AnimatedTitle } from "@/app/components/animated-title";
-import { TransitionLink } from "@/app/components/transition-link";
-import { AstnPromo } from "@/app/components/astn-promo";
-import { ImpactStats } from "@/app/components/impact-stats";
-import { StoryCard } from "@/app/components/story-card";
 import { OrganizationJsonLd, BreadcrumbJsonLd } from "@/app/components/json-ld";
+import { TransitionLink } from "@/app/components/transition-link";
+import { ThreadPage } from "@/app/components/thread-page";
+import { ThreadSet } from "@/app/components/thread-set";
 import { getDictionary } from "./dictionaries";
 import {
-  COURSE_OPPORTUNITY_CTA_LABELS,
-  COURSE_OPPORTUNITY_STATUS_LABELS,
   getCourseOpportunities,
   resolveApplyUrl,
 } from "@/app/data/course-opportunities";
-import { generatePageMetadata, SEO_CONTENT } from "@/app/utils/seo";
-import { withLocale } from "@/app/utils/locale";
-import { fillImpact } from "@/app/data/impact";
+import { impactValue, fillImpact, type ImpactKey } from "@/app/data/impact";
 import { featuredStories, withStoryCopy } from "@/app/data/stories";
+import { withLocale } from "@/app/utils/locale";
+import { AISAR_URL, WHATSAPP_URL } from "@/app/constants/links";
 import type { AppLocale } from "@/i18n.config";
 import { isAppLocale } from "@/i18n.config";
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
-  const content = SEO_CONTENT.home[currentLocale];
-
-  return generatePageMetadata({
-    title: content.title,
-    description: content.description,
-    path: "",
-    locale: currentLocale,
-  });
-}
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  Calendar03Icon,
-  Clock01Icon,
-  WhatsappIcon,
-} from "@hugeicons/core-free-icons";
-
+import { CourseAnnouncement } from "@/app/components/course-announcement";
+import { SiteFooter } from "@/app/components/site-footer";
+import { SmartLink, isExternal } from "@/app/components/smart-link";
+import { StoryList } from "@/app/components/story-list";
+import { pageMetadata } from "@/app/utils/seo";
+import "@/app/site.css";
 
 type WhatWeDoItem = {
   id: string;
@@ -55,7 +31,17 @@ type WhatWeDoItem = {
   link: string;
 };
 
-export default async function Home({
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
+  return pageMetadata("home", currentLocale);
+}
+
+export default async function HomePage({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -64,285 +50,372 @@ export default async function Home({
   const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
   const dict = await getDictionary(currentLocale);
   const t = dict.home;
-  const courseOpportunities = await getCourseOpportunities();
-  const courseStatusLabels = COURSE_OPPORTUNITY_STATUS_LABELS[currentLocale];
-  const courseCtaLabels = COURSE_OPPORTUNITY_CTA_LABELS[currentLocale];
-  const whatWeDo = t.whatWeDo.items as WhatWeDoItem[];
+  const lab = dict.lab;
+  const pillars = t.whatWeDo.items as WhatWeDoItem[];
+  const steps = lab.path.steps;
+  const courses = await getCourseOpportunities();
+  const anyOpen = courses.some((c) => c.status === "applications_open");
   const stories = withStoryCopy(featuredStories(), dict.about.impact.stories);
+  const glossary: Record<string, string> = lab.stories.glossary;
 
   return (
-    <div className="relative z-10 min-h-screen bg-transparent text-slate-900">
-      <OrganizationJsonLd />
-      <BreadcrumbJsonLd
-        items={[{ name: t.breadcrumb.home, url: "" }]}
-        locale={currentLocale}
-      />
-      <main className="relative z-10 mx-auto max-w-6xl px-6 py-16 sm:px-10">
-        <div className="main-sections">
-          {/* Hero Section - Lead with Value Prop */}
-          <FadeInSection variant="slide-up" as="section" startVisible={true}>
-            <section
-              className="relative px-6 py-16 sm:px-16 lg:py-20"
-              id="about"
-            >
-              <div className="max-w-4xl mx-auto text-center">
-                <p className="eyebrow">{t.hero.eyebrow}</p>
+    <div className="lab">
+      <ThreadPage />
+      <CourseAnnouncement locale={currentLocale} dict={dict} />
+      <main>
+        <OrganizationJsonLd />
+        <BreadcrumbJsonLd
+          items={[
+            { name: dict.home.breadcrumb.home, url: "" },
+          ]}
+          locale={currentLocale}
+        />
 
-                {/* Larger headline */}
-                <AnimatedTitle
-                  text={t.mission.title}
-                  slug="home"
-                  className="mb-6"
-                  as="h1"
-                />
+      {/* Hero: the free animation as possible futures. They cross today;
+          most fall to the floor, a few rise. Calls to action lift one. */}
+      <section className="lab-hero">
+        <ThreadSet scene="free" />
+        <div className="lab-wrap lab-hero-grid">
+          <div className="lab-hero-copy lab-veil">
+            <p className="lab-kicker">{t.hero.eyebrow}</p>
+            <h1 className="lab-display">{t.mission.title}</h1>
+            <p className="lab-lede">{fillImpact(lab.hero.tagline, currentLocale)}</p>
+            <div className="lab-actions">
+              <a className="lab-button" href="#programs" data-thread-lift>
+                {anyOpen ? t.hero.primaryCta : lab.hero.seeCourses}
+                <span aria-hidden="true">→</span>
+              </a>
+              <a
+                className="lab-link"
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-thread-lift
+              >
+                {lab.hero.whatsapp}
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+          <div
+            className="lab-hero-knot lab-box-wide"
+            data-thread-box
+            aria-hidden="true"
+          />
+        </div>
 
-                {/* Punchy tagline */}
-                <p className="text-xl sm:text-2xl text-slate-600 max-w-2xl mx-auto">
-                  {t.mission.tagline}
-                </p>
+        {/* On phones the threads take a band under the copy, above the fold */}
+        <div
+          className="lab-hero-band lab-box-narrow"
+          data-thread-box
+          aria-hidden="true"
+        />
 
-                <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-                  <TransitionLink
-                    href={`/${currentLocale}/activities`}
-                    className="button-primary inline-flex items-center justify-center gap-2 px-8 py-3 text-base font-semibold"
-                  >
-                    {t.hero.primaryCta}
-                    <span aria-hidden="true">→</span>
-                  </TransitionLink>
-                  <a
-                    href="https://chat.whatsapp.com/BlgwCkQ8jmpB2ofIxiAi9P"
-                    className="button-secondary inline-flex items-center justify-center gap-2 px-8 py-3 text-base font-semibold"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t.hero.secondaryCta}
-                  </a>
-                </div>
-
-                {/* Social Proof Stats - Above the fold */}
-                <div className="mt-10">
-                  <ImpactStats labels={t.hero.stats} />
-                </div>
-              </div>
-            </section>
-          </FadeInSection>
-
-          {/* What we do - four pillars */}
-          <FadeInSection variant="slide-up" delay={50} as="section">
-            <section className="section-content" id="what-we-do">
-              <div className="space-y-4 text-center">
-                <p className="eyebrow">{t.whatWeDo.eyebrow}</p>
-                <h2 className="text-3xl font-semibold text-slate-900">
-                  {t.whatWeDo.title}
-                </h2>
-                <p className="text-lg text-slate-700 max-w-2xl mx-auto">
-                  {t.whatWeDo.description}
-                </p>
-              </div>
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                {whatWeDo.map((item) => (
-                  <article
-                    key={item.id}
-                    className="card-glass card-refined flex flex-col"
-                  >
-                    <div className="card-eyebrow">{item.eyebrow}</div>
-                    <h3 className="card-title">{item.title}</h3>
-                    <p className="card-body">{fillImpact(item.description, currentLocale)}</p>
-                    <div className="card-footer">
-                      <TransitionLink
-                        className="link-arrow"
-                        href={withLocale(currentLocale, item.link)}
-                      >
-                        {item.cta}
-                        <span>→</span>
-                      </TransitionLink>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-          </FadeInSection>
-
-          {/* Courses Section - primary conversion path */}
-          <FadeInSection variant="slide-up" delay={50} as="section">
-            <section className="section-content" id="activities">
-              <div className="space-y-4 text-center mb-10">
-                <p className="eyebrow">{t.activities.eyebrow || "Programs"}</p>
-                <h2 className="text-3xl font-semibold text-slate-900">
-                  {t.activities.title}
-                </h2>
-                <p className="text-lg text-slate-700 max-w-2xl mx-auto">
-                  {t.activities.description}
-                </p>
-              </div>
-              <div className="programs-container">
-                <div className="card-grid">
-                  {courseOpportunities.map((opportunity) => {
-                    const activity = t.activities.items[opportunity.id];
-
-                    return (
-                      <article
-                        key={opportunity.id}
-                        className="card-glass card-refined"
-                      >
-                        <div className="card-eyebrow">{activity.eyebrow}</div>
-                        <AnimatedTitle
-                          text={activity.title}
-                          slug={`activity-${opportunity.id}`}
-                          className="card-title"
-                          as="h3"
-                        />
-                        <p className="card-body">{activity.description}</p>
-
-                        <div className="card-meta">
-                          <span className="pill">
-                            <HugeiconsIcon icon={Calendar03Icon} size={16} />
-                            {courseStatusLabels[opportunity.status]}
-                          </span>
-                          <span className="pill">
-                            <HugeiconsIcon icon={Clock01Icon} size={16} />
-                            {activity.duration}
-                          </span>
-                        </div>
-
-                        <div className="card-footer">
-                          <a
-                            className="button-primary"
-                            href={resolveApplyUrl(opportunity)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {courseCtaLabels[opportunity.status]}
-                          </a>
-                          <a
-                            className="link-arrow"
-                            href={opportunity.learnMoreUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {t.activities.learnMore}
-                            <span>→</span>
-                          </a>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
-          </FadeInSection>
-
-          {/* Impact - where our community goes */}
-          <FadeInSection variant="slide-up" delay={50} as="section">
-            <section className="section-container" id="impact">
-              <div className="space-y-4 text-center mb-10">
-                <p className="eyebrow">{t.successStories.eyebrow}</p>
-                <h2 className="text-3xl font-semibold text-slate-900">
-                  {t.successStories.title}
-                </h2>
-                <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-                  {t.successStories.description}
-                </p>
-                <div className="pt-4">
-                  <ImpactStats
-                    labels={t.successStories.statLabels}
-                    keys={["fullTimeRoles", "fellowshipPlacements", "publications"]}
-                  />
-                </div>
-              </div>
-              <div className="grid gap-6 md:grid-cols-3">
-                {stories.map((story) => (
-                  <StoryCard
-                    key={story.id}
-                    story={story}
-                    linkedinLabel={dict.about.impact.linkedinLabel}
-                  />
-                ))}
-              </div>
-              <div className="mt-8 text-center">
-                <TransitionLink
-                  href={withLocale(currentLocale, t.successStories.ctaLink)}
-                  className="button-secondary inline-flex items-center gap-2"
+        {/* One entry point per kind of visitor */}
+        <nav className="lab-wrap" aria-label={lab.router.title}>
+          <p className="lab-router-title">{lab.router.title}</p>
+          <ul className="lab-router">
+            {lab.router.items.map((item) => (
+              <li key={item.link}>
+                <SmartLink
+                  href={item.link}
+                  locale={currentLocale}
+                  className="lab-router-link"
+                  data-thread-lift
                 >
-                  {t.successStories.cta}
-                  <span aria-hidden="true">→</span>
-                </TransitionLink>
-              </div>
-            </section>
-          </FadeInSection>
+                  <span className="lab-router-who">{item.who}</span>
+                  <span className="lab-router-label">
+                    {item.label}
+                    {"\u00a0"}
+                    <span aria-hidden="true">→</span>
+                  </span>
+                </SmartLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </section>
 
-          {/* ASTN Promo Section - Launch Your Career */}
-          <FadeInSection variant="slide-up" delay={50} as="section">
-            <AstnPromo t={t.astn} />
-          </FadeInSection>
-
-          {/* Get Involved Section */}
-          <FadeInSection variant="slide-up" delay={50} as="section">
-            <section
-              className="section-container"
-              id="get-involved"
-            >
-              <div className="space-y-4 text-center mb-10">
-                <p className="eyebrow">{t.getInvolved.eyebrow || "Get Started"}</p>
-                <h2 className="text-3xl font-semibold text-slate-900">
-                  {t.getInvolved.sectionTitle || "Join Our Community"}
-                </h2>
-                <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-                  {t.getInvolved.sectionDescription || "Connect with researchers, stay updated, and start your journey"}
-                </p>
-              </div>
-              <div className="grid gap-6 md:grid-cols-2">
-                <NewsletterSignup t={dict.substack} />
-
-                <article className="card-glass card-refined">
-                  <div className="card-eyebrow">{t.getInvolved.communityEyebrow}</div>
-                  <h3 className="card-title">
-                    {t.getInvolved.communityTitle}
-                  </h3>
-                  <p className="card-body">
-                    {fillImpact(t.getInvolved.communityDescription, currentLocale)}
-                  </p>
-                  <div className="flex flex-col gap-3 mt-auto">
-                    <a
-                      className="button-primary flex flex-col items-center justify-center gap-1 py-4"
-                      href="https://chat.whatsapp.com/BlgwCkQ8jmpB2ofIxiAi9P"
-                      rel="noopener noreferrer"
-                      target="_blank"
+      {/* Why: labelled rows, with a calm band of threads as the divider */}
+      <section className="lab-section lab-section-banded">
+        <ThreadSet scene="horizon" />
+        <div className="lab-wrap lab-about">
+          <header>
+            <p className="lab-kicker">{lab.about.eyebrow}</p>
+            <h2 className="lab-h2">{lab.about.title}</h2>
+          </header>
+          <dl className="lab-rows">
+            {lab.about.rows.map((row) => (
+              <div key={row.label} className="lab-row-item">
+                <dt>{row.label}</dt>
+                <dd>
+                  <p>{row.text}</p>
+                  {"link" in row && row.link && (
+                    <SmartLink
+                      href={row.link}
+                      locale={currentLocale}
+                      className="lab-link lab-link-sm"
                     >
-                      <div className="flex items-center gap-2">
-                        <HugeiconsIcon icon={WhatsappIcon} size={20} />
-                        <span className="font-semibold">{t.getInvolved.whatsappCta}</span>
-                      </div>
-                      <span className="text-xs opacity-90">{fillImpact(t.getInvolved.whatsappMembers, currentLocale)}</span>
+                      {row.linkLabel}
+                      <span aria-hidden="true">→</span>
+                    </SmartLink>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="lab-wrap">
+          <div className="lab-band" data-thread-box aria-hidden="true" />
+        </div>
+      </section>
+
+      {/* The path: a pinned section scrubbed through four thread shapes */}
+      <section
+        className="lab-path"
+        data-thread-steps="scatter,braid,strands,fan"
+        data-active-step="0"
+        style={{ "--steps": steps.length } as CSSProperties}
+      >
+        <div className="lab-path-sticky" data-step-pin>
+          <ThreadSet steps={["scatter", "braid", "strands", "fan"]} />
+          <div className="lab-wrap lab-path-grid">
+            <div className="lab-path-copy lab-panel">
+              <p className="lab-kicker">{lab.path.eyebrow}</p>
+              <div className="lab-rail">
+                {steps.map((step, i) => (
+                  <button
+                    key={step.label}
+                    type="button"
+                    data-step-target={i}
+                    aria-current={i === 0 ? "step" : undefined}
+                  >
+                    {step.label}
+                  </button>
+                ))}
+              </div>
+              <ol className="lab-steps">
+                {pillars.map((item, i) => (
+                  <li key={item.id} className="lab-step" data-step={i}>
+                    <h3 className="lab-step-title">{steps[i].headline}</h3>
+                    <p className="lab-step-body">
+                      {steps[i].body}
+                    </p>
+                    <dl className="lab-step-stats">
+                      {steps[i].stats.map((stat) => (
+                        <div key={stat.key}>
+                          <dt>{stat.label}</dt>
+                          <dd>{impactValue(stat.key as ImpactKey, currentLocale)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <TransitionLink
+                      className="lab-link"
+                      href={withLocale(currentLocale, item.link)}
+                    >
+                      {item.cta}
+                      <span aria-hidden="true">→</span>
+                    </TransitionLink>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="lab-path-box" data-thread-box aria-hidden="true" />
+          </div>
+        </div>
+      </section>
+
+      {/* Programs: decision facts up front, threads as a divider below */}
+      <section
+        className="lab-section"
+        id="programs"
+      >
+        <ThreadSet scene="horizon" />
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <p className="lab-kicker">{t.activities.eyebrow}</p>
+            <h2 className="lab-h2">{lab.programs.title}</h2>
+            <p className="lab-section-desc">
+              {lab.programs.description}
+            </p>
+          </header>
+          <div className="lab-table" role="table">
+            <div className="lab-trow lab-trow-head" role="row">
+              <span role="columnheader">{lab.programs.columns.program}</span>
+              <span role="columnheader">{lab.programs.columns.details}</span>
+              <span role="columnheader">{lab.programs.columns.status}</span>
+              <span role="columnheader" />
+            </div>
+            {courses.map((course) => {
+              const copy = t.activities.items[course.id];
+              return (
+                <div
+                  key={course.id}
+                  className="lab-trow"
+                  role="row"
+                >
+                  <div role="cell">
+                    <span className="lab-cell-eyebrow">{copy.eyebrow}</span>
+                    <h3 className="lab-trow-title">{copy.title}</h3>
+                    <p className="lab-trow-desc">{copy.description}</p>
+                  </div>
+                  <div role="cell">
+                    <ul className="lab-chips">
+                      <li>{copy.duration}</li>
+                      {lab.programs.chips[course.id].map((chip) => (
+                        <li key={chip}>{chip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div role="cell" className="lab-status">
+                    <span
+                      className="lab-status-dot"
+                      data-status={course.status}
+                    />
+                    <span>{lab.programs.status[course.status]}</span>
+                  </div>
+                  <div role="cell" className="lab-cell-cta">
+                    <a
+                      className="lab-button lab-button-sm"
+                      href={resolveApplyUrl(course)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {lab.programs.cta[course.status]}
+                    </a>
+                    <a
+                      className="lab-link lab-link-sm"
+                      href={course.learnMoreUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t.activities.learnMore}
+                      <span aria-hidden="true">↗</span>
                     </a>
                   </div>
-                </article>
-              </div>
-
-              {/* Press & partnerships strip */}
-              <div className="mt-8 rounded-2xl bg-white/50 backdrop-blur-sm border border-slate-200 p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div className="space-y-1">
-                  <p className="card-eyebrow">{t.pressCta.eyebrow}</p>
-                  <h3 className="text-xl font-semibold text-slate-900">
-                    {t.pressCta.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 max-w-xl">
-                    {t.pressCta.description}
-                  </p>
                 </div>
-                <TransitionLink
-                  href={withLocale(currentLocale, t.pressCta.link)}
-                  className="button-secondary whitespace-nowrap"
-                >
-                  {t.pressCta.cta}
-                </TransitionLink>
-              </div>
-            </section>
-          </FadeInSection>
+              );
+            })}
 
+            <div className="lab-trow" role="row">
+              <div role="cell">
+                <span className="lab-cell-eyebrow">{t.aisar.eyebrow}</span>
+                <h3 className="lab-trow-title">{t.aisar.title}</h3>
+                <p className="lab-trow-desc">{lab.programs.aisar.description}</p>
+              </div>
+              <div role="cell">
+                <ul className="lab-chips">
+                  <li>{t.aisar.duration}</li>
+                  {lab.programs.aisar.chips.map((chip) => (
+                    <li key={chip}>{chip}</li>
+                  ))}
+                </ul>
+              </div>
+              <div role="cell" className="lab-status">
+                <span className="lab-status-dot" data-status="upcoming" />
+                <span>{lab.programs.aisar.status}</span>
+              </div>
+              <div role="cell" className="lab-cell-cta">
+                <a
+                  className="lab-button lab-button-sm"
+                  href={AISAR_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t.aisar.visitWebsite}
+                </a>
+              </div>
+            </div>
+          </div>
+          <div className="lab-trow lab-trow-call">
+            <div className="lab-call-copy">
+              <h3 className="lab-trow-title">{lab.programs.call.title}</h3>
+              <p className="lab-trow-desc">{lab.programs.call.text}</p>
+            </div>
+            <div className="lab-cell-cta">
+              <TransitionLink
+                className="lab-link"
+                href={withLocale(currentLocale, "/contact#contact-form")}
+              >
+                {lab.programs.call.cta}
+                <span aria-hidden="true">→</span>
+              </TransitionLink>
+            </div>
+          </div>
+          <div className="lab-band" data-thread-box aria-hidden="true" />
         </div>
+      </section>
+
+      {/* Stories: the threads fan out above the list and on behind it */}
+      <section className="lab-section lab-section-tight">
+        <ThreadSet scene="fan" />
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <p className="lab-kicker">{lab.stories.eyebrow}</p>
+            <h2 className="lab-h2">{lab.stories.title}</h2>
+            <p className="lab-section-desc">{t.successStories.description}</p>
+            <TransitionLink
+              className="lab-link lab-head-link"
+              href={withLocale(currentLocale, "/about#impact")}
+            >
+              {t.successStories.cta}
+              <span aria-hidden="true">→</span>
+            </TransitionLink>
+          </header>
+          <div className="lab-stories-stage" data-thread-box>
+            <div className="lab-band" aria-hidden="true" />
+            <StoryList
+              stories={stories}
+              glossary={glossary}
+              roles={dict.about.team.roles}
+              pulse
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Join: from lowest to highest commitment; the knot points at it */}
+      {/* The header, menu and footer "Join Us" buttons scroll here */}
+      <section className="lab-section lab-join" id="get-involved">
+        <ThreadSet scene="knot" />
+        <div className="lab-wrap lab-join-grid">
+          <div className="lab-join-copy lab-veil">
+            <p className="lab-kicker">{lab.join.eyebrow}</p>
+            <h2 className="lab-display lab-display-sm">{lab.join.title}</h2>
+            <p className="lab-lede">{lab.join.description}</p>
+            <ol className="lab-ladder">
+              {lab.join.steps.map((step, i) => (
+                <li key={step.link}>
+                  <span className="lab-ladder-num" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p>{fillImpact(step.text, currentLocale)}</p>
+                  </div>
+                  <SmartLink
+                    href={step.link}
+                    locale={currentLocale}
+                    className={i === 0 ? "lab-button lab-button-sm" : "lab-link lab-link-sm"}
+                    data-thread-lift
+                  >
+                    {step.cta}
+                    {i > 0 && (
+                      <span aria-hidden="true">
+                        {isExternal(step.link) ? "↗" : "→"}
+                      </span>
+                    )}
+                  </SmartLink>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="lab-join-knot" data-thread-box aria-hidden="true" />
+        </div>
+      </section>
+
       </main>
-      <Footer locale={currentLocale} t={dict.footer} />
+      <SiteFooter locale={currentLocale} dict={dict} />
     </div>
   );
 }

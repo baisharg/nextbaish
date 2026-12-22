@@ -1,25 +1,35 @@
+import Image from "next/image";
 import type { Metadata } from "next";
-import Link from "next/link";
-import Footer from "@/app/components/footer";
-import { FadeInSection } from "@/app/components/fade-in-section";
-import { AnimatedTitle } from "@/app/components/animated-title";
-import { ImpactStats } from "@/app/components/impact-stats";
-import { StoryCard } from "@/app/components/story-card";
-import { FunderCard } from "@/app/components/funder-card";
-import { TeamCard, TeamTextCard } from "@/app/components/team-card";
 import { OrganizationJsonLd, BreadcrumbJsonLd } from "@/app/components/json-ld";
+import { ThreadPage } from "@/app/components/thread-page";
+import { ThreadSet } from "@/app/components/thread-set";
+import { TeamLinksRow } from "@/app/components/team-card";
 import { getDictionary } from "../dictionaries";
-import { generatePageMetadata, SEO_CONTENT } from "@/app/utils/seo";
-import { teamByGroup } from "@/app/data/team";
+import {
+  teamByGroup,
+  type TeamMember,
+  type TeamMemberId,
+} from "@/app/data/team";
 import { SUCCESS_STORIES, withStoryCopy } from "@/app/data/stories";
 import { FUNDERS } from "@/app/data/funders";
 import {
   FELLOWSHIP_PLACEMENTS,
   FULL_TIME_ORGS,
+  impactValue,
   fillImpact,
+  type ImpactKey,
 } from "@/app/data/impact";
+import { EITAN_BOOKING_URL } from "@/app/constants/links";
 import type { AppLocale } from "@/i18n.config";
 import { isAppLocale } from "@/i18n.config";
+import { MemberCard } from "@/app/components/member-card";
+import { SmartLink } from "@/app/components/smart-link";
+import { CourseAnnouncement } from "@/app/components/course-announcement";
+import { SiteFooter } from "@/app/components/site-footer";
+import { StoryList } from "@/app/components/story-list";
+import { TitleBand } from "@/app/components/title-band";
+import { pageMetadata, PAGE_PATHS } from "@/app/utils/seo";
+import "@/app/site.css";
 
 export async function generateMetadata({
   params,
@@ -28,14 +38,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
-  const content = SEO_CONTENT.about[currentLocale];
-
-  return generatePageMetadata({
-    title: content.title,
-    description: content.description,
-    path: "/about",
-    locale: currentLocale,
-  });
+  return pageMetadata("about", currentLocale);
 }
 
 export default async function AboutPage({
@@ -47,324 +50,275 @@ export default async function AboutPage({
   const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
   const dict = await getDictionary(currentLocale);
   const t = dict.about;
-  const callToAction = t.callToAction;
+  const lab = dict.lab;
   const roles = t.team.roles;
+  const bios: Partial<Record<TeamMemberId, string>> = t.team.bios;
   const stories = withStoryCopy(SUCCESS_STORIES, t.impact.stories);
 
-  const leads = teamByGroup("leads");
-  const team = teamByGroup("team");
+  // Stat labels come from the path steps on the lab home page.
+  const statLabels = Object.fromEntries(
+    lab.path.steps.flatMap((step) =>
+      step.stats.map((stat) => [stat.key, stat.label]),
+    ),
+  ) as Record<string, string>;
+  const ledgerKeys: ImpactKey[] = [
+    "communityMembers",
+    "fellowshipPlacements",
+    "fullTimeRoles",
+    "publications",
+  ];
+
+  const groups = [
+    { title: t.team.leadsTitle, members: teamByGroup("leads") },
+    // The largest group: rows with small photos on phones
+    { title: t.team.teamTitle, members: teamByGroup("team"), compact: true },
+  ];
   const advisors = teamByGroup("advisors");
 
+  const memberCard = (member: TeamMember) => (
+    <MemberCard
+      key={member.id}
+      member={member}
+      role={roles[member.id]}
+      bio={bios[member.id]}
+      readBioLabel={lab.aboutPage.readBio}
+      closeLabel={lab.aboutPage.close}
+    />
+  );
+
   return (
-    <div className="relative z-10 min-h-screen bg-transparent text-slate-900">
-      <OrganizationJsonLd />
-      <BreadcrumbJsonLd
-        items={[
-          { name: t.breadcrumb.home, url: "" },
-          { name: t.breadcrumb.current, url: "/about" },
-        ]}
+    <div className="lab">
+      <ThreadPage />
+      <CourseAnnouncement locale={currentLocale} dict={dict} />
+      <main>
+        <OrganizationJsonLd />
+        <BreadcrumbJsonLd
+          items={[
+            { name: dict.about.breadcrumb.home, url: "" },
+            { name: dict.about.breadcrumb.current, url: PAGE_PATHS.about },
+          ]}
+          locale={currentLocale}
+        />
+
+      <TitleBand
         locale={currentLocale}
+        homeLabel={lab.band.home}
+        eyebrow={t.title}
+        title={t.whoWeAre.title}
+        lede={
+          <>
+            <p>{fillImpact(t.whoWeAre.paragraph1, currentLocale)}</p>
+            <div className="lab-focus">
+              <p className="lab-focus-label">{t.ourApproach.focusAreas.title}</p>
+              <ul className="lab-chips">
+                {t.ourApproach.focusAreas.items.map((item: string) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </>
+        }
+        jumpLabel={lab.aboutPage.jump}
+        jumps={[
+          { href: "#impact", label: t.impact.title },
+          { href: "#team", label: t.team.title },
+          { href: "#support", label: t.support.title },
+        ]}
       />
-      <main className="relative z-10 mx-auto max-w-6xl px-6 py-16 sm:px-10">
-        <div className="main-sections">
-          {/* Page Header + Who we are */}
-          <FadeInSection variant="fade" as="section" startVisible>
-            <section className="space-y-8">
-              <div className="text-sm text-slate-600">
-                <Link
-                  href={`/${currentLocale}`}
-                  className="hover:text-[var(--color-accent-primary)] transition"
-                >
-                  {t.breadcrumb.home}
-                </Link>
-                {" / "}
-                <span>{t.breadcrumb.current}</span>
-              </div>
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <AnimatedTitle
-                  text={t.title}
-                  slug="about"
-                  className="text-4xl font-semibold text-slate-900 sm:text-5xl"
-                  as="h1"
-                />
-                <div className="flex flex-wrap gap-3">
-                  <a href="#impact" className="button-secondary whitespace-nowrap">
-                    {t.impact.title}
-                  </a>
-                  <a href="#team" className="button-secondary whitespace-nowrap">
-                    {t.team.title}
-                  </a>
-                </div>
-              </div>
 
-              <div className="grid gap-10 lg:grid-cols-[3fr_2fr] lg:items-start">
-                <div className="space-y-4 max-w-3xl">
-                  <p className="eyebrow">{t.whoWeAre.eyebrow}</p>
-                  <h2 className="text-3xl font-semibold text-slate-900">
-                    {t.whoWeAre.title}
-                  </h2>
-                  <p className="text-base leading-relaxed text-slate-700">
-                    {fillImpact(t.whoWeAre.paragraph1, currentLocale)}
-                  </p>
-                  <p className="text-base leading-relaxed text-slate-700">
-                    {fillImpact(t.whoWeAre.paragraph2, currentLocale)}
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-white/50 backdrop-blur-sm border border-slate-200 p-6">
-                  <ImpactStats labels={dict.home.hero.stats} layout="grid" />
-                </div>
-              </div>
-            </section>
-          </FadeInSection>
+      {/* Track record */}
+      <section className="lab-section" id="impact">
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <p className="lab-kicker">{t.impact.eyebrow}</p>
+            <h2 className="lab-h2">{t.impact.title}</h2>
+            <p className="lab-section-desc">{t.impact.description}</p>
+          </header>
 
-          {/* Impact / track record */}
-          <FadeInSection variant="slide-up" delay={100} as="section">
-            <section className="section-container space-y-10 scroll-mt-24" id="impact">
-              <div className="space-y-3">
-                <p className="eyebrow">{t.impact.eyebrow}</p>
-                <h2 className="text-3xl font-semibold text-slate-900">
-                  {t.impact.title}
-                </h2>
-                <p className="text-lg text-slate-600 max-w-3xl">
-                  {t.impact.description}
-                </p>
+          <dl className="lab-ledger">
+            {ledgerKeys.map((key) => (
+              <div key={key}>
+                <dt>{statLabels[key]}</dt>
+                <dd>{impactValue(key, currentLocale)}</dd>
               </div>
+            ))}
+          </dl>
 
-              <div className="grid gap-6 lg:grid-cols-2">
-                {/* Full-time roles */}
-                <article className="card-glass">
-                  <h3 className="card-title">{t.impact.fullTime.title}</h3>
-                  <p className="card-body">
-                    {fillImpact(t.impact.fullTime.description, currentLocale)}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mt-auto">
-                    {FULL_TIME_ORGS.map((org) => (
-                      <a
-                        key={org.name}
-                        href={org.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="pill hover:border-[var(--color-accent-primary)] transition"
-                      >
-                        {org.name}
-                      </a>
+          <div className="lab-split">
+            <div>
+              <h3 className="lab-h3">{lab.aboutPage.fullTimeOrgs}</h3>
+              <p className="lab-body">{fillImpact(t.impact.fullTime.description, currentLocale)}</p>
+              <ul className="lab-chips lab-chips-lg">
+                {FULL_TIME_ORGS.map((org) => (
+                  <li key={org.name}>
+                    <a href={org.url} target="_blank" rel="noopener noreferrer">
+                      {org.name} <span aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="lab-h3">{lab.aboutPage.fellowships}</h3>
+              <p className="lab-body">{fillImpact(t.impact.fellowships.description, currentLocale)}</p>
+              <ul className="lab-chips lab-chips-lg">
+                {FELLOWSHIP_PLACEMENTS.map((program) => (
+                  <li key={program.name}>
+                    {program.name} <strong>{program.count}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="lab-columns">
+            {[t.impact.research, t.impact.courses, t.impact.community].map(
+              (block) => (
+                <div key={block.title}>
+                  <h3 className="lab-h3">{block.title}</h3>
+                  <ul className="lab-list">
+                    {block.items.map((item: string) => (
+                      <li key={item}>{fillImpact(item, currentLocale)}</li>
                     ))}
-                  </div>
-                </article>
-
-                {/* Fellowships */}
-                <article className="card-glass">
-                  <h3 className="card-title">{t.impact.fellowships.title}</h3>
-                  <p className="card-body">
-                    {fillImpact(t.impact.fellowships.description, currentLocale)}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mt-auto">
-                    {FELLOWSHIP_PLACEMENTS.map((program) => (
-                      <span key={program.name} className="pill">
-                        {program.name}
-                        <span className="font-semibold text-[var(--color-accent-primary)]">
-                          {program.count}
-                        </span>
-                      </span>
-                    ))}
-                  </div>
-                </article>
-              </div>
-
-              <div className="grid gap-6 md:grid-cols-3">
-                {[t.impact.research, t.impact.courses, t.impact.community].map(
-                  (block) => (
-                    <article key={block.title} className="card-glass">
-                      <h3 className="card-title">{block.title}</h3>
-                      <ul className="space-y-2 text-sm text-slate-700">
-                        {block.items.map((item: string) => (
-                          <li key={item} className="flex gap-2">
-                            <span
-                              aria-hidden="true"
-                              className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent-primary)]"
-                            />
-                            <span>{fillImpact(item, currentLocale)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </article>
-                  ),
-                )}
-              </div>
-
-              {/* Success stories */}
-              <div className="space-y-6 pt-4">
-                <div className="space-y-2">
-                  <h3 className="text-2xl font-semibold text-slate-900">
-                    {t.impact.storiesTitle}
-                  </h3>
-                  <p className="text-base text-slate-600">
-                    {t.impact.storiesDescription}
-                  </p>
+                  </ul>
                 </div>
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                  {stories.map((story) => (
-                    <StoryCard
-                      key={story.id}
-                      story={story}
-                      linkedinLabel={t.impact.linkedinLabel}
-                    />
-                  ))}
-                </div>
-              </div>
-            </section>
-          </FadeInSection>
+              ),
+            )}
+          </div>
 
-          {/* Team Section */}
-          <FadeInSection variant="slide-up" delay={100} as="section">
-            <section className="section-container space-y-10 scroll-mt-24" id="team">
-              <h2 className="text-3xl font-semibold text-slate-900">
-                {t.team.title}
-              </h2>
+          <h3 className="lab-h3 lab-stories-title">{t.impact.storiesTitle}</h3>
+          <StoryList
+            stories={stories}
+            glossary={lab.stories.glossary}
+            roles={roles}
+            swipe
+          />
+        </div>
+      </section>
 
-              <div className="space-y-6">
-                {/* Book a Call CTA */}
-                <div
-                  id="book-a-call"
-                  className="mt-8 rounded-2xl bg-white/50 backdrop-blur-sm border border-slate-200 p-6 text-center scroll-mt-24"
-                >
-                  <h4 className="text-2xl font-semibold text-slate-900 mb-2">
-                    {callToAction.title}
-                  </h4>
-                  <p className="text-base text-slate-600 mb-6">
-                    {callToAction.description}
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
+      {/* Team */}
+      <section className="lab-section lab-section-tight" id="team">
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <h2 className="lab-h2">{t.team.title}</h2>
+          </header>
+
+          {groups.map((group, i) => (
+            <div key={group.title} className="lab-team-group">
+              <h3 className="lab-team-heading">{group.title}</h3>
+              <ul
+                className={
+                  group.compact
+                    ? "lab-team lab-team-compact"
+                    : i === 0
+                      ? "lab-team lab-team-lg"
+                      : "lab-team"
+                }
+              >
+                {group.members.map(memberCard)}
+              </ul>
+
+              {i === 0 && (
+                <div className="lab-trow lab-trow-call" id="get-in-touch">
+                  {/* Older links point at #book-a-call */}
+                  <span id="book-a-call" aria-hidden="true" />
+                  <div className="lab-call-copy">
+                    <h3 className="lab-trow-title">{lab.contactFirst.title}</h3>
+                    <p className="lab-trow-desc">{lab.contactFirst.text}</p>
+                  </div>
+                  <div className="lab-call-actions">
+                    <SmartLink
+                      href="/contact#contact-form"
+                      locale={currentLocale}
+                      className="lab-button lab-button-sm"
+                    >
+                      {lab.contactFirst.cta}
+                    </SmartLink>
                     <a
-                      href="https://calendly.com/eitusprejer"
+                      className="lab-link lab-link-sm"
+                      href={EITAN_BOOKING_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="button-primary inline-flex items-center justify-center gap-2"
                     >
-                      {callToAction.bookWithEitan}
+                      {lab.contactFirst.call}
+                      <span aria-hidden="true">↗</span>
                     </a>
                   </div>
                 </div>
-              </div>
+              )}
+            </div>
+          ))}
 
-              {/* Leads */}
-              <div className="space-y-6">
-                <h3 className="text-2xl font-semibold text-slate-900">
-                  {t.team.leadsTitle}
-                </h3>
-                <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                  {leads.map((member) => (
-                    <TeamCard
-                      key={member.id}
-                      member={member}
-                      role={roles[member.id]}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Team */}
-              <div className="space-y-6">
-                <h3 className="text-2xl font-semibold text-slate-900">
-                  {t.team.teamTitle}
-                </h3>
-                <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                  {team.map((member) => (
-                    <TeamCard
-                      key={member.id}
-                      member={member}
-                      role={roles[member.id]}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Advisors */}
-              <div className="space-y-6">
-                <h3 className="text-2xl font-semibold text-slate-900">
-                  {t.team.advisorsTitle}
-                </h3>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {advisors.map((member) => (
-                    <TeamTextCard
-                      key={member.id}
-                      member={member}
-                      role={roles[member.id]}
-                    />
-                  ))}
-                </div>
-              </div>
-            </section>
-          </FadeInSection>
-
-          {/* Our Approach Section */}
-          <FadeInSection variant="slide-up" delay={300} as="section">
-            <section className="section-container" id="our-approach">
-              <div className="space-y-8">
-                <h2 className="text-3xl font-semibold text-slate-900">
-                  {t.ourApproach.title}
-                </h2>
-                <div className="grid gap-12 lg:grid-cols-2">
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-semibold text-slate-900">
-                      {t.ourApproach.focusAreas.title}
-                    </h3>
-                    <p className="text-base text-slate-700">
-                      {t.ourApproach.focusAreas.intro}
-                    </p>
-                    <ul className="list-disc space-y-2 pl-6 text-base text-slate-700">
-                      {t.ourApproach.focusAreas.items.map((item, index) => (
-                        <li key={index}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-semibold text-slate-900">
-                      {t.ourApproach.contribution.title}
-                    </h3>
-                    <p className="text-base text-slate-700">
-                      {t.ourApproach.contribution.intro}
-                    </p>
-                    <ul className="list-disc space-y-2 pl-6 text-base text-slate-700">
-                      {t.ourApproach.contribution.items.map((item, index) => (
-                        <li key={index}>{fillImpact(item, currentLocale)}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </section>
-          </FadeInSection>
-
-          {/* Support Section */}
-          <FadeInSection variant="slide-up" delay={400} as="section">
-            <section className="section-container space-y-8" id="support">
-              <div className="text-center space-y-6">
-                <div className="space-y-2">
-                  <h2 className="text-3xl font-semibold text-slate-900">
-                    {t.support.title}
-                  </h2>
-                  <p className="text-lg text-slate-700">
-                    {t.support.description}
-                  </p>
-                </div>
-
-                <div className="grid gap-6 md:grid-cols-2 max-w-4xl mx-auto pt-4">
-                  {FUNDERS.map((funder) => (
-                    <FunderCard
-                      key={funder.id}
-                      funder={funder}
-                      copy={t.support[funder.id]}
-                      ctaLabels={t.support}
-                    />
-                  ))}
-                </div>
-              </div>
-            </section>
-          </FadeInSection>
+          <div className="lab-team-group">
+            <h3 className="lab-team-heading">{t.team.advisorsTitle}</h3>
+            <ul className="lab-advisors">
+              {advisors.map((member) => (
+                <li key={member.id}>
+                  <span className="lab-member-name">{member.name}</span>
+                  <span className="lab-member-role">{roles[member.id]}</span>
+                  <TeamLinksRow links={member.links} className="mt-2" />
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
+      </section>
+
+      {/* Supported by: threads settle into a band above the funders */}
+      <section
+        className="lab-section lab-section-tight"
+        id="support"
+      >
+        <ThreadSet scene="horizon" />
+        <div className="lab-wrap">
+          <div className="lab-band" data-thread-box aria-hidden="true" />
+          <header className="lab-section-head">
+            <h2 className="lab-h2">{t.support.title}</h2>
+            <p className="lab-section-desc">{t.support.description}</p>
+          </header>
+          <div className="lab-table">
+            {FUNDERS.map((funder) => {
+              const copy = t.support[funder.id];
+              return (
+                <div key={funder.id} className="lab-funder">
+                  <div>
+                    {funder.logo ? (
+                      <Image
+                        src={funder.logo.src}
+                        alt={copy.name}
+                        width={funder.logo.width}
+                        height={funder.logo.height}
+                        className="lab-funder-logo"
+                      />
+                    ) : (
+                      <p className="lab-trow-title">{copy.name}</p>
+                    )}
+                    <p className="lab-cell-eyebrow">{copy.program}</p>
+                  </div>
+                  <p className="lab-trow-desc">{copy.description}</p>
+                  <div className="lab-funder-links">
+                    {funder.links.map((link) => (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="lab-link lab-link-sm"
+                      >
+                        {"label" in link ? link.label : t.support[link.labelKey]}
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       </main>
-      <Footer locale={currentLocale} t={dict.footer} />
+      <SiteFooter locale={currentLocale} dict={dict} />
     </div>
   );
 }

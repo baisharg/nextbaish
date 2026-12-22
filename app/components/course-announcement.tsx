@@ -5,10 +5,9 @@ import { getCourseOpportunities } from "@/app/data/course-opportunities";
 import type { AppLocale } from "@/i18n.config";
 
 /**
- * Course announcement for the lab pages, shown only while applications are
- * open. Before that, the programs table already says when courses open.
+ * Course announcement above a page, shown only while applications are open. Before that, the programs table already says when courses open.
  */
-export async function LabAnnouncement({
+export async function CourseAnnouncement({
   locale,
   dict,
 }: {

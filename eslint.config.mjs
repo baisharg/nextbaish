@@ -45,7 +45,6 @@ export default tseslint.config(
   // Allow console in debug/monitor components
   {
     files: [
-      "**/lcp-debugger.tsx",
       "**/performance-monitor.tsx",
       "**/rum-monitor.tsx",
       "**/create-renderer.ts",

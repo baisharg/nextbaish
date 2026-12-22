@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { ThreadSet } from "@/app/components/thread-set";
+import { ThreadSet } from "./thread-set";
 import { SmartLink } from "./smart-link";
 import type { AppLocale } from "@/i18n.config";
 
 /**
- * Opening band shared by the inner lab pages: breadcrumb, serif title, lede
+ * Opening band shared by the inner pages: breadcrumb, serif title, lede
  * and optional jump links on the left, and the signature thread animation in
  * the right column, like the home hero. On phones the threads take a band
  * below the text.
