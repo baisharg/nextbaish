@@ -46,6 +46,15 @@ const nextConfig: NextConfig = {
     qualities: [75, 90, 95],
     remotePatterns: [
       {
+        protocol: "https",
+        hostname: "i.ytimg.com",
+        pathname: "/vi/**",
+      },
+      {
+        protocol: "https",
+        hostname: "placehold.co",
+      },
+      {
         // Luma event covers (app/data/luma.ts)
         protocol: "https",
         hostname: "images.lumacdn.com",
@@ -74,6 +83,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: [
       "@vercel/analytics",
       "@vercel/speed-insights",
+      "@tanstack/react-virtual", // Optimize virtualization library
     ],
   },
 };

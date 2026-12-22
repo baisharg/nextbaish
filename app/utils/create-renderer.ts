@@ -1,0 +1,51 @@
+/**
+ * Renderer Factory - Creates the appropriate renderer based on capabilities
+ *
+ * Tries WebGPU (vgpu) first, then falls back to WebGL. The vgpu renderer is
+ * loaded via dynamic import so browsers on the WebGL path never download it,
+ * and the fallback acquires only the context it will actually draw into.
+ */
+
+import type {
+  Renderer,
+  RendererConfig,
+  RendererKind,
+} from "../types/renderer";
+import { supportsWebGPU } from "../types/renderer";
+import { WebGLRenderer } from "../renderers/webgl-renderer";
+
+export type CreateRendererOptions = {
+  canvas: HTMLCanvasElement | OffscreenCanvas;
+  config: RendererConfig;
+  /** Go straight to WebGL, e.g. when WebGPU already failed on this page */
+  skipWebGPU?: boolean;
+};
+
+export async function createRenderer(
+  options: CreateRendererOptions
+): Promise<{ renderer: Renderer; kind: RendererKind }> {
+  const { canvas, config, skipWebGPU } = options;
+
+  if (!skipWebGPU && supportsWebGPU()) {
+    try {
+      // VgpuRenderer requests the device before touching the canvas, so a
+      // failure here leaves the canvas free for WebGL below.
+      const { VgpuRenderer } = await import("../renderers/vgpu-renderer");
+      const renderer = new VgpuRenderer();
+      await renderer.init(canvas, config);
+      return { renderer, kind: "webgpu" };
+    } catch (error) {
+      console.warn(
+        "[Timeline] WebGPU unavailable, falling back to WebGL:",
+        error,
+      );
+    }
+  }
+
+  // WebGLRenderer.init already rejects if getContext fails. Probing a
+  // scratch canvas first consumes an extra GPU context for each section.
+  const renderer: Renderer = new WebGLRenderer();
+  await renderer.init(canvas, config);
+
+  return { renderer, kind: "webgl" };
+}

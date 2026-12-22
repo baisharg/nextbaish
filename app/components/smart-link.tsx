@@ -21,8 +21,8 @@ export function SmartLink({
   locale: AppLocale;
   className?: string;
   children: ReactNode;
-  /** Hovering the link turns futures upwards; see futures/animate.ts */
-  "data-futures-lift"?: number | boolean;
+  "data-thread-pulse"?: boolean;
+  "data-thread-lift"?: boolean;
 }) {
   if (isExternal(href)) {
     return (

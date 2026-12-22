@@ -1,236 +1,360 @@
 import type { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/app/components/json-ld";
-import { MemberCard, MemberPhoto } from "@/app/components/member-card";
-import { PageIntro } from "@/app/components/page-intro";
-import { SmartLink } from "@/app/components/smart-link";
-import { TeamLinksRow } from "@/app/components/team-links";
-import { EITAN_BOOKING_URL } from "@/app/constants/links";
+import { ThreadPage } from "@/app/components/thread-page";
+import { ThreadSet } from "@/app/components/thread-set";
+import { getDictionary } from "../dictionaries";
 import {
   isBaishAffiliatedAuthor,
   labsTeam,
   type TeamMemberId,
 } from "@/app/data/team";
-import { renderWithBioLinks } from "@/app/utils/bio-links";
-import { PAGE_PATHS, pageMetadata } from "@/app/utils/seo";
-import { isAppLocale, type AppLocale } from "@/i18n.config";
-import { getDictionary, type Dictionary } from "../dictionaries";
+import { EITAN_BOOKING_URL } from "@/app/constants/links";
+import type { AppLocale } from "@/i18n.config";
+import { isAppLocale } from "@/i18n.config";
+import { CourseAnnouncement } from "@/app/components/course-announcement";
+import { SiteFooter } from "@/app/components/site-footer";
+import { MemberCard } from "@/app/components/member-card";
+import { SmartLink, isExternal } from "@/app/components/smart-link";
+import { TitleBand } from "@/app/components/title-band";
+import { pageMetadata, PAGE_PATHS } from "@/app/utils/seo";
+import "@/app/site.css";
 
-type Props = { params: Promise<{ locale: string }> };
+type PathwayStep = {
+  number: string;
+  title: string;
+  program: string;
+  description: string;
+  duration: string;
+  link: string;
+  external?: boolean;
+};
 
-type Publication = Omit<
-  Dictionary["research"]["publications"]["items"][number],
-  "links" | "award"
-> & {
+type FocusArea = { title: string; description: string };
+
+type Publication = {
+  title: string;
+  authors: string;
+  venue: string;
+  year: number;
+  description: string;
   links: { label: string; url: string }[];
   award?: string;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
-  return pageMetadata("research", isAppLocale(locale) ? locale : "en");
+  const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
+  return pageMetadata("research", currentLocale);
 }
 
 /** Newest year first; within a year the dictionary order is kept. */
 function groupByYear(items: Publication[]): [number, Publication[]][] {
-  const years = [...new Set(items.map((item) => item.year))].sort((a, b) => b - a);
-  return years.map((year) => [year, items.filter((item) => item.year === year)]);
+  const groups = new Map<number, Publication[]>();
+  for (const pub of [...items].sort((a, b) => b.year - a.year)) {
+    groups.set(pub.year, [...(groups.get(pub.year) ?? []), pub]);
+  }
+  return [...groups.entries()];
 }
 
-/** The author list, with researchers connected to BAISH in bold. */
+/** "arXiv · Jul 2026" → ["arXiv", "Jul 2026"] */
+const splitVenue = (venue: string) => {
+  const [name, when] = venue.split("·").map((part) => part.trim());
+  return { name, when };
+};
+
 function Authors({ authors }: { authors: string }) {
-  return authors.split(/,\s*/).map((name, i) => (
-    <span key={i}>
-      {i > 0 && ", "}
-      {isBaishAffiliatedAuthor(name) ? <strong>{name}</strong> : name}
-    </span>
-  ));
+  return (
+    <>
+      {authors.split(/,\s*/).map((name, i) => (
+        <span key={i}>
+          {i > 0 && ", "}
+          {isBaishAffiliatedAuthor(name) ? (
+            <strong className="lab-author-baish">{name}</strong>
+          ) : (
+            name
+          )}
+        </span>
+      ))}
+    </>
+  );
 }
 
-export default async function ResearchPage({ params }: Props) {
-  const { locale: param } = await params;
-  const locale: AppLocale = isAppLocale(param) ? param : "en";
-  const dict = await getDictionary(locale);
+export default async function ResearchPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
+  const dict = await getDictionary(currentLocale);
   const t = dict.research;
-  const { labs, focusAreas, pathway, publications, involved } = t;
+  const labs = t.labs;
+  const lab = dict.lab;
+  const page = lab.researchPage;
   const bios: Partial<Record<TeamMemberId, string>> = dict.about.team.bios;
+
+  const steps = t.pathway.steps as PathwayStep[];
+  const areas = t.focusAreas.areas as FocusArea[];
+  const publications = groupByYear(t.publications.items as Publication[]);
 
   const members = labsTeam();
   const head = members.find((member) => member.labs === "head");
-  const headBio = head && bios[head.id];
+  const others = members.filter((member) => member.labs !== "head");
 
   return (
-    <>
-      <BreadcrumbJsonLd
-        items={[
-          { name: t.breadcrumb.home, url: "" },
-          { name: t.breadcrumb.current, url: PAGE_PATHS.research },
+    <div className="lab">
+      <ThreadPage />
+      <CourseAnnouncement locale={currentLocale} dict={dict} />
+      <main>
+        <BreadcrumbJsonLd
+          items={[
+            { name: dict.research.breadcrumb.home, url: "" },
+            { name: dict.research.breadcrumb.current, url: PAGE_PATHS.research },
+          ]}
+          locale={currentLocale}
+        />
+
+      <TitleBand
+        locale={currentLocale}
+        homeLabel={lab.band.home}
+        eyebrow={dict.header.nav.research}
+        title={t.title}
+        lede={<p>{t.intro}</p>}
+        jumpLabel={lab.aboutPage.jump}
+        jumps={[
+          { href: "#labs", label: page.jumpLabs },
+          { href: "#directions", label: page.jumpDirections },
+          { href: "#publications", label: page.jumpPublications },
         ]}
-        locale={locale}
       />
 
-      <PageIntro
-        title={t.title}
-        jumpsLabel={dict.jumpLinksLabel}
-        jumps={[
-          { href: "#labs", label: t.jumps.labs },
-          { href: "#directions", label: t.jumps.directions },
-          { href: "#publications", label: t.jumps.publications },
-        ]}
-      >
-        <p>{t.intro}</p>
-      </PageIntro>
-
-      <section className="wrap section" id="labs">
-        <div className="split">
-          <div className="prose">
-            <h2>{labs.title}</h2>
-            <p>{labs.paragraph1}</p>
-            <p>{labs.paragraph2}</p>
+      {/* BAISH Labs */}
+      <section className="lab-section lab-section-tight" id="labs">
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <p className="lab-kicker">{labs.eyebrow}</p>
+            <h2 className="lab-h2">{labs.title}</h2>
+          </header>
+          <div className="lab-split">
+            <div className="lab-prose">
+              <p>{labs.paragraph1}</p>
+              <p>{labs.paragraph2}</p>
+            </div>
+            <div>
+              <h3 className="lab-h3">{labs.agendaTitle}</h3>
+              <p className="lab-body">{labs.agendaIntro}</p>
+              <ol className="lab-agenda">
+                {labs.agenda.map((item, i) => (
+                  <li key={item}>
+                    <span className="lab-ladder-num" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
-          <div>
-            <h3>{labs.agendaTitle}</h3>
-            <p className="mt-2">{labs.agendaIntro}</p>
-            <ul className="rows mt-5 text-ink">
-              {labs.agenda.map((item) => (
-                <li key={item}>{item}</li>
+
+          <div className="lab-team-group">
+            <h3 className="lab-team-heading">
+              {labs.leadTitle} · {labs.teamTitle}
+            </h3>
+            <ul className="lab-team">
+              {head && (
+                <MemberCard
+                  member={head}
+                  role={labs.roles.head}
+                  bio={bios[head.id]}
+                  readBioLabel={lab.aboutPage.readBio}
+                  closeLabel={lab.aboutPage.close}
+                />
+              )}
+              {others.map((member) => (
+                <MemberCard
+                  key={member.id}
+                  member={member}
+                  role={member.labs ? labs.roles[member.labs] : undefined}
+                  bio={bios[member.id]}
+                  readBioLabel={lab.aboutPage.readBio}
+                  closeLabel={lab.aboutPage.close}
+                />
               ))}
             </ul>
           </div>
         </div>
-
-        {head && (
-          <div className="split mt-[calc(var(--gap)*0.75)]">
-            <div className="max-w-[26rem]">
-              <MemberPhoto member={head} sizes="(max-width: 700px) 100vw, 26rem" />
-            </div>
-            <div className="prose">
-              <h3>{head.name}</h3>
-              <p className="text-ink">{labs.roles.head}</p>
-              {headBio && <p>{renderWithBioLinks(headBio)}</p>}
-              <TeamLinksRow name={head.name} links={head.links} />
-            </div>
-          </div>
-        )}
-
-        <h3 className="mt-16">{labs.teamTitle}</h3>
-        <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]">
-          {members
-            .filter((member) => member !== head)
-            .map((member) => (
-              <MemberCard
-                key={member.id}
-                member={member}
-                role={member.labs && labs.roles[member.labs]}
-              />
-            ))}
-        </ul>
       </section>
 
-      <section className="wrap section" id="directions">
-        <h2>{focusAreas.title}</h2>
-        <p className="mt-4">{focusAreas.subtitle}</p>
-        <ul className="mt-10 grid gap-x-12 gap-y-9 md:grid-cols-3">
-          {focusAreas.areas.map((area) => (
-            <li key={area.title} className="border-t border-rule pt-5">
-              <h3>{area.title}</h3>
-              <p className="mt-2">{area.description}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="wrap section split" id="pathway">
-        <div className="prose">
-          <h2>{pathway.title}</h2>
-          <p>{pathway.subtitle}</p>
-        </div>
-        <ol className="rows">
-          {pathway.steps.map((step) => (
-            <li key={step.title}>
-              <h3>
-                {step.title}: {step.program}
-              </h3>
-              <p className="small text-grey">{step.duration}</p>
-              <p className="mt-2">{step.description}</p>
-              <p className="mt-2">
-                <SmartLink href={step.link} locale={locale} className="link">
-                  {pathway.cta}
-                </SmartLink>
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="wrap section" id="publications">
-        <h2>{publications.title}</h2>
-        <p className="mt-4">{publications.subtitle}</p>
-        <p className="small mt-1">
-          <strong>Aa</strong> {publications.baishAuthor}
-        </p>
-        {groupByYear(publications.items).map(([year, items]) => (
-          <div key={year} className="mt-14 grid gap-x-12 gap-y-4 md:grid-cols-[8rem_minmax(0,1fr)]">
-            <h3 className="text-[clamp(2rem,3.7vw,3.4rem)] leading-none">{year}</h3>
-            <ul className="rows">
-              {items.map((item) => (
-                <li key={item.title}>
-                  <h4>{item.title}</h4>
-                  <p className="small mt-1 max-w-[85ch]">
-                    <Authors authors={item.authors} />
-                  </p>
-                  <p className="small mt-1 text-grey">
-                    {item.venue}
-                    {item.award && ` · ${item.award}`}
-                  </p>
-                  <p className="mt-2 max-w-[75ch]">{item.description}</p>
-                  {item.links.length > 0 && (
-                    <p className="actions mt-2">
-                      {item.links.map((link) => (
-                        <SmartLink
-                          key={link.url}
-                          href={link.url}
-                          locale={locale}
-                          className="link"
-                        >
-                          {link.label}
-                        </SmartLink>
-                      ))}
-                    </p>
-                  )}
+      {/* Research directions: the rope splits into one strand per area */}
+      <section className="lab-section" id="directions">
+        <ThreadSet scene="strands" />
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <h2 className="lab-h2">{t.focusAreas.title}</h2>
+            <p className="lab-section-desc">{t.focusAreas.subtitle}</p>
+          </header>
+          <div className="lab-directions">
+            <ol className="lab-direction-list lab-panel">
+              {areas.map((area, i) => (
+                <li key={area.title}>
+                  <span className="lab-ladder-num" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3 className="lab-trow-title">{area.title}</h3>
+                    <p className="lab-trow-desc">{area.description}</p>
+                  </div>
                 </li>
               ))}
-            </ul>
+            </ol>
+            <div className="lab-direction-box" data-thread-box aria-hidden="true" />
           </div>
-        ))}
+        </div>
       </section>
 
-      <section className="wrap section split">
-        <div className="prose">
-          <h2>{involved.title}</h2>
-          <p>{involved.description}</p>
+      {/* Research journey */}
+      <section className="lab-section lab-section-tight" id="pathway">
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <h2 className="lab-h2">{t.pathway.title}</h2>
+            <p className="lab-section-desc">{t.pathway.subtitle}</p>
+          </header>
+          <ol className="lab-journey">
+            {steps.map((step) => (
+              <li key={step.number}>
+                <p className="lab-kicker">
+                  {step.number} · {step.title}
+                </p>
+                <h3 className="lab-trow-title">{step.program}</h3>
+                <p className="lab-trow-desc">{step.description}</p>
+                <p className="lab-journey-meta">{step.duration}</p>
+                <SmartLink
+                  href={step.link}
+                  locale={currentLocale}
+                  className="lab-link lab-link-sm"
+                >
+                  {t.ctaLearnMore}
+                  <span aria-hidden="true">
+                    {isExternal(step.link) ? "↗" : "→"}
+                  </span>
+                </SmartLink>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ul className="rows">
-          <li>
-            <h3>{involved.interest.title}</h3>
-            <p className="mt-1">{involved.interest.text}</p>
-            <p className="mt-4">
-              <SmartLink href="/contact#contact-form" locale={locale} className="button">
-                {involved.interest.cta}
-              </SmartLink>
-            </p>
-          </li>
-          <li>
-            <h3>{involved.call.title}</h3>
-            <p className="mt-1">{involved.call.text}</p>
-            <p className="actions mt-2">
-              <SmartLink href={EITAN_BOOKING_URL} locale={locale} className="link">
-                {involved.call.cta}
-              </SmartLink>
-              <span className="small">{involved.call.specialty}</span>
-            </p>
-          </li>
-        </ul>
       </section>
-    </>
+
+      {/* Publications */}
+      <section className="lab-section lab-section-tight" id="publications">
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <h2 className="lab-h2">{t.publications.title}</h2>
+            <p className="lab-section-desc">{t.publications.subtitle}</p>
+            <p className="lab-legend">
+              <strong className="lab-author-baish">Aa</strong> {page.baishAuthor}
+            </p>
+          </header>
+          {publications.map(([year, pubs]) => (
+            <div key={year} className="lab-pub-year">
+              <h3 className="lab-team-heading">{year}</h3>
+              <ul className="lab-pubs">
+                {pubs.map((pub) => {
+                  const venue = splitVenue(pub.venue);
+                  return (
+                    <li key={pub.title} className="lab-pub">
+                      <div className="lab-pub-meta">
+                        <span>{venue.name}</span>
+                        {venue.when && <span>{venue.when}</span>}
+                        {pub.award && (
+                          <span className="lab-pub-award">{pub.award}</span>
+                        )}
+                      </div>
+                      <div>
+                        <h4 className="lab-pub-title">{pub.title}</h4>
+                        <p className="lab-pub-authors">
+                          <Authors authors={pub.authors} />
+                        </p>
+                        <p className="lab-trow-desc">{pub.description}</p>
+                        {pub.links.length > 0 && (
+                          <p className="lab-pub-links">
+                            {pub.links.map((link) => (
+                              <a
+                                key={link.url}
+                                href={link.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="lab-link lab-link-sm"
+                              >
+                                {link.label}
+                                <span aria-hidden="true">↗</span>
+                              </a>
+                            ))}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Work with the lab: the threads knot beside the ways in */}
+      <section className="lab-section lab-join">
+        <ThreadSet scene="knot" />
+        <div className="lab-wrap lab-join-grid">
+          <div className="lab-join-copy lab-veil">
+            <p className="lab-kicker">{t.expressInterest.eyebrow}</p>
+            <h2 className="lab-h2">{page.closingTitle}</h2>
+            <p className="lab-section-desc">{page.closingDesc}</p>
+            <ol className="lab-ladder">
+              <li>
+                <span className="lab-ladder-num" aria-hidden="true">01</span>
+                <div>
+                  <h3>{page.interestTitle}</h3>
+                  <p>{t.expressInterest.description}</p>
+                </div>
+                <SmartLink
+                  href={t.expressInterest.link}
+                  locale={currentLocale}
+                  className="lab-button lab-button-sm"
+                  data-thread-pulse
+                >
+                  {t.expressInterest.cta}
+                </SmartLink>
+              </li>
+              <li>
+                <span className="lab-ladder-num" aria-hidden="true">02</span>
+                <div>
+                  <h3>{page.callTitle}</h3>
+                  <p>{page.callText}</p>
+                </div>
+                <span className="lab-ladder-links">
+                  <SmartLink
+                    href={EITAN_BOOKING_URL}
+                    locale={currentLocale}
+                    className="lab-link lab-link-sm"
+                  >
+                    {t.cta.bookWithEitan}
+                    <span aria-hidden="true">↗</span>
+                  </SmartLink>
+                  <span className="lab-ladder-note">{t.cta.eitanSpecialty}</span>
+                </span>
+              </li>
+            </ol>
+          </div>
+          <div className="lab-join-knot" data-thread-box aria-hidden="true" />
+        </div>
+      </section>
+
+      </main>
+      <SiteFooter locale={currentLocale} dict={dict} />
+    </div>
   );
 }
