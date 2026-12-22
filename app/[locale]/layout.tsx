@@ -8,7 +8,6 @@ import { PerformanceMonitor } from "../components/performance-monitor";
 import { WebSiteJsonLd } from "../components/json-ld";
 import { i18n, isAppLocale, type AppLocale } from "../../i18n.config";
 import { getDictionary } from "./dictionaries";
-import Head from "../head";
 import { CourseAnnouncement } from "../components/course-announcement";
 import { Footer } from "../components/footer";
 import { Header } from "../components/header";
@@ -104,7 +103,6 @@ export default async function LocaleLayout({
         className={`${ttHovesPro.variable} ${sourceSerif.variable}`}
         suppressHydrationWarning
       >
-        <Head />
         <body>
           <WebSiteJsonLd />
           <CourseAnnouncement locale={currentLocale} dict={dict} />

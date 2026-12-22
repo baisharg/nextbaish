@@ -10,7 +10,7 @@ import {
   labsTeam,
   type TeamMemberId,
 } from "@/app/data/team";
-import { renderWithBioLinks } from "@/app/utils/footnotes";
+import { renderWithBioLinks } from "@/app/utils/bio-links";
 import { PAGE_PATHS, pageMetadata } from "@/app/utils/seo";
 import { isAppLocale, type AppLocale } from "@/i18n.config";
 import { getDictionary, type Dictionary } from "../dictionaries";
