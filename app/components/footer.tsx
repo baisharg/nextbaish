@@ -1,58 +1,135 @@
-import type { Dictionary } from "@/app/[locale]/dictionaries";
-import {
-  AISAR_URL,
-  INSTAGRAM_URL,
-  LUMA_CALENDAR_URL,
-  NEWSLETTER_SUBSCRIBE_URL,
-  ORGANIZATION_LINKEDIN_URL,
-  WHATSAPP_URL,
-} from "@/app/constants/links";
-import { FUNDERS } from "@/app/data/funders";
+import Image from "next/image";
+import { TransitionLink } from "./transition-link";
+import { ScrollToButton } from "./scroll-to-button";
 import type { AppLocale } from "@/i18n.config";
-import { SmartLink } from "./smart-link";
-import styles from "./footer.module.css";
+import type { Dictionary } from "@/app/[locale]/dictionaries";
+import { withLocale } from "@/app/utils/locale";
+import { ORGANIZATION_LINKEDIN_URL } from "@/app/constants/links";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Calendar03Icon,
+  InstagramIcon,
+  Linkedin01Icon,
+  WhatsappIcon,
+} from "@hugeicons/core-free-icons";
 
-/** The site's pages, BAISH elsewhere, and who funds it. */
-export function Footer({ locale, dict }: { locale: AppLocale; dict: Dictionary }) {
-  const { nav, links, supportedBy, copyright } = dict.footer;
+interface FooterProps {
+  locale: AppLocale;
+  t: Dictionary["footer"];
+}
 
-  const pages = [
-    { label: nav.about, href: "/about" },
-    { label: nav.activities, href: "/activities" },
-    { label: nav.research, href: "/research" },
-    { label: nav.resources, href: "/resources" },
-    { label: nav.contact, href: "/contact" },
-    { label: nav.privacyPolicy, href: "/privacy-policy" },
-  ];
-  const elsewhere = [
-    { label: links.whatsapp, href: WHATSAPP_URL },
-    { label: links.luma, href: LUMA_CALENDAR_URL },
-    { label: links.newsletter, href: NEWSLETTER_SUBSCRIBE_URL },
-    { label: links.instagram, href: INSTAGRAM_URL },
-    { label: links.linkedin, href: ORGANIZATION_LINKEDIN_URL },
-    { label: links.aisar, href: AISAR_URL },
-  ];
-  const funders = FUNDERS.map((funder) => dict.about.support[funder.id].name);
-
+export default function Footer({ locale, t }: FooterProps) {
   return (
-    <footer className={`wrap ${styles.footer}`}>
-      {[pages, elsewhere].map((column) => (
-        <ul key={column[0].href} className={styles.links}>
-          {column.map(({ label, href }) => (
-            <li key={href}>
-              <SmartLink href={href} locale={locale}>
-                {label}
-              </SmartLink>
-            </li>
-          ))}
-        </ul>
-      ))}
-      <p className={styles.funders}>
-        {supportedBy} {funders.join(" · ")}
-      </p>
-      <p className={styles.funders}>
-        © {new Date().getFullYear()} BAISH. {copyright}
-      </p>
+    <footer
+      className="border-t border-slate-200 bg-white px-6 py-10 text-sm text-slate-600 sm:px-10"
+      id="contact"
+    >
+      <div className="mx-auto max-w-6xl space-y-8">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Image
+                src="/images/logo.svg"
+                alt="BAISH Logo"
+                width={32}
+                height={32}
+                className="object-contain"
+              />
+              <p className="text-base font-semibold text-slate-900 font-serif">
+                Buenos Aires AI Safety Hub
+              </p>
+            </div>
+            <p>
+              © {new Date().getFullYear()} BAISH. {t.copyright}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-4">
+            <TransitionLink
+              className="hover:text-slate-900"
+              href={withLocale(locale, "/about")}
+            >
+              {t.nav.about}
+            </TransitionLink>
+            <TransitionLink
+              className="hover:text-slate-900"
+              href={withLocale(locale, "/activities")}
+            >
+              {t.nav.activities}
+            </TransitionLink>
+            <TransitionLink
+              className="hover:text-slate-900"
+              href={withLocale(locale, "/research")}
+            >
+              {t.nav.research}
+            </TransitionLink>
+            <TransitionLink
+              className="hover:text-slate-900"
+              href={withLocale(locale, "/resources")}
+            >
+              {t.nav.resources}
+            </TransitionLink>
+            <ScrollToButton
+              className="hover:text-slate-900"
+              targetId="get-involved"
+              navigateTo={withLocale(locale, "/")}
+            >
+              {t.nav.getInvolved}
+            </ScrollToButton>
+            <TransitionLink
+              className="hover:text-slate-900"
+              href={withLocale(locale, "/contact")}
+            >
+              {t.nav.contact}
+            </TransitionLink>
+          </div>
+        </div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-t border-slate-200 pt-6">
+          <div className="flex gap-4">
+            <a
+              href="https://www.instagram.com/baish_arg"
+              aria-label="Instagram"
+              className="text-slate-600 hover:text-[var(--color-accent-primary)] transition"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <HugeiconsIcon icon={InstagramIcon} size={20} />
+            </a>
+            <a
+              href={ORGANIZATION_LINKEDIN_URL}
+              aria-label="LinkedIn"
+              className="text-slate-600 hover:text-[var(--color-accent-primary)] transition"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <HugeiconsIcon icon={Linkedin01Icon} size={20} />
+            </a>
+            <a
+              href="https://chat.whatsapp.com/BlgwCkQ8jmpB2ofIxiAi9P"
+              aria-label="WhatsApp"
+              className="text-slate-600 hover:text-[var(--color-accent-primary)] transition"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <HugeiconsIcon icon={WhatsappIcon} size={20} />
+            </a>
+            <a
+              href="https://luma.com/BAISH"
+              aria-label={t.luma}
+              className="text-slate-600 hover:text-[var(--color-accent-primary)] transition"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <HugeiconsIcon icon={Calendar03Icon} size={20} />
+            </a>
+          </div>
+          <TransitionLink
+            className="hover:text-slate-900"
+            href={withLocale(locale, "/privacy-policy")}
+          >
+            {t.nav.privacyPolicy}
+          </TransitionLink>
+        </div>
+      </div>
     </footer>
   );
 }

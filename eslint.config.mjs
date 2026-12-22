@@ -42,9 +42,16 @@ export default tseslint.config(
       "no-console": "off", // Allow console in scripts
     },
   },
-  // The performance monitor reports to the console in development
+  // Allow console in debug/monitor components
   {
-    files: ["**/performance-monitor.tsx"],
+    files: [
+      "**/performance-monitor.tsx",
+      "**/rum-monitor.tsx",
+      "**/create-renderer.ts",
+      "**/webgl-renderer.ts",
+      "**/vgpu-renderer.ts",
+      "**/*.worker.ts",
+    ],
     rules: {
       "no-console": "off",
     },

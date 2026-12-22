@@ -212,12 +212,12 @@ export const SEO_CONTENT = {
     en: {
       title: "Agentic Coding Workshop",
       description:
-        "All the materials from the Agentic Coding workshop: BMAD method, agents, workflows, and resources to get started immediately.",
+        "Complete BMAD methodology guide. Build projects with AI using specialized agents for planning and development.",
     },
     es: {
-      title: "Agentic Coding Workshop",
+      title: "Taller de Codificación Agéntica",
       description:
-        "Todo el material del workshop de Agentic Coding: metodología BMAD, agentes, workflows, y recursos para empezar inmediatamente.",
+        "Guía completa de la metodología BMAD. Construye proyectos con IA usando agentes especializados para planificación y desarrollo.",
     },
   },
 } as const;

@@ -1,77 +1,163 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import Link from "next/link";
+import Footer from "@/app/components/footer";
+import { AnimatedTitle } from "@/app/components/animated-title";
 import { BreadcrumbJsonLd } from "@/app/components/json-ld";
-import { PageIntro } from "@/app/components/page-intro";
-import { SmartLink } from "@/app/components/smart-link";
-import { PAGE_PATHS, pageMetadata } from "@/app/utils/seo";
-import { isAppLocale, type AppLocale } from "@/i18n.config";
 import { getDictionary } from "../dictionaries";
+import { generatePageMetadata, SEO_CONTENT } from "@/app/utils/seo";
+import type { AppLocale } from "@/i18n.config";
+import { isAppLocale } from "@/i18n.config";
+import { FadeInSection } from "@/app/components/fade-in-section";
 
-type Props = { params: Promise<{ locale: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
-  return pageMetadata("privacyPolicy", isAppLocale(locale) ? locale : "en");
+  const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
+  const content = SEO_CONTENT.privacyPolicy[currentLocale];
+
+  return generatePageMetadata({
+    title: content.title,
+    description: content.description,
+    path: "/privacy-policy",
+    locale: currentLocale,
+  });
 }
 
-export default async function PrivacyPolicyPage({ params }: Props) {
-  const { locale: param } = await params;
-  const locale: AppLocale = isAppLocale(param) ? param : "en";
-  const dict = await getDictionary(locale);
+export default async function PrivacyPolicy({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
+  const dict = await getDictionary(currentLocale);
   const t = dict.privacyPolicy;
-  const { approach, dataCollection, noTracking, thirdParty, rights, changes, contact } =
-    t.sections;
-
-  const sections: { title: string; content: ReactNode }[] = [
-    approach,
-    dataCollection,
-    noTracking,
-    {
-      title: thirdParty.title,
-      content: (
-        <>
-          {thirdParty.content}{" "}
-          <SmartLink href="https://substack.com/privacy" locale={locale} className="link">
-            {thirdParty.substackLink}
-          </SmartLink>{" "}
-          {thirdParty.content2}
-        </>
-      ),
-    },
-    rights,
-    changes,
-    {
-      title: contact.title,
-      content: (
-        <>
-          {contact.content}{" "}
-          <SmartLink href="/contact" locale={locale} className="link">
-            {contact.contactLink}
-          </SmartLink>
-          .
-        </>
-      ),
-    },
-  ];
 
   return (
-    <>
+    <div className="relative z-10 min-h-screen bg-transparent text-slate-900">
       <BreadcrumbJsonLd
         items={[
           { name: t.breadcrumb.home, url: "" },
-          { name: t.breadcrumb.current, url: PAGE_PATHS.privacyPolicy },
+          { name: t.breadcrumb.current, url: "/privacy-policy" },
         ]}
-        locale={locale}
+        locale={currentLocale}
       />
-      <PageIntro title={t.title} />
-      <div className="wrap rows mt-14">
-        {sections.map(({ title, content }) => (
-          <section key={title} className="split">
-            <h2 className="text-[clamp(1.3rem,1.75vw,1.6rem)] leading-tight">{title}</h2>
-            <p>{content}</p>
+      <main className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col gap-20 px-6 py-16 sm:px-10">
+        {/* Page Header */}
+        <FadeInSection variant="fade" as="section">
+          <section className="space-y-4">
+            <div className="text-sm text-slate-600">
+              <Link href={`/${currentLocale}`} className="hover:text-[var(--color-accent-primary)] transition">
+                {t.breadcrumb.home}
+              </Link>
+              {" / "}
+              <span>{t.breadcrumb.current}</span>
+            </div>
+            <AnimatedTitle
+              text={t.title}
+              slug="privacy-policy"
+              className="text-4xl font-semibold text-slate-900 sm:text-5xl"
+              as="h1"
+            />
           </section>
-        ))}
-      </div>
-    </>
+        </FadeInSection>
+
+        {/* Privacy Content */}
+        <FadeInSection variant="slide-up" delay={100} as="section">
+          <section className="rounded-3xl border border-slate-200 bg-white px-6 py-12 shadow-sm sm:px-12">
+            <div className="mx-auto max-w-3xl space-y-8">
+              {/* Our Approach to Privacy */}
+              <div className="space-y-4">
+                <h2 className="text-2xl font-semibold text-slate-900">
+                  {t.sections.approach.title}
+                </h2>
+                <p className="text-base text-slate-700 leading-relaxed">
+                  {t.sections.approach.content}
+                </p>
+              </div>
+
+              {/* Data Collection */}
+              <div className="space-y-4">
+                <h2 className="text-2xl font-semibold text-slate-900">
+                  {t.sections.dataCollection.title}
+                </h2>
+                <p className="text-base text-slate-700 leading-relaxed">
+                  {t.sections.dataCollection.content}
+                </p>
+              </div>
+
+              {/* No Tracking or Cookies */}
+              <div className="space-y-4">
+                <h2 className="text-2xl font-semibold text-slate-900">
+                  {t.sections.noTracking.title}
+                </h2>
+                <p className="text-base text-slate-700 leading-relaxed">
+                  {t.sections.noTracking.content}
+                </p>
+              </div>
+
+              {/* Third-Party Services */}
+              <div className="space-y-4">
+                <h2 className="text-2xl font-semibold text-slate-900">
+                  {t.sections.thirdParty.title}
+                </h2>
+                <p className="text-base text-slate-700 leading-relaxed">
+                  {t.sections.thirdParty.content}{" "}
+                  <a
+                    href="https://substack.com/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[var(--color-accent-primary)] hover:text-[var(--color-accent-tertiary)] transition underline"
+                  >
+                    {t.sections.thirdParty.substackLink}
+                  </a>{" "}
+                  {t.sections.thirdParty.content2}
+                </p>
+              </div>
+
+              {/* Your Rights */}
+              <div className="space-y-4">
+                <h2 className="text-2xl font-semibold text-slate-900">
+                  {t.sections.rights.title}
+                </h2>
+                <p className="text-base text-slate-700 leading-relaxed">
+                  {t.sections.rights.content}
+                </p>
+              </div>
+
+              {/* Changes to This Policy */}
+              <div className="space-y-4">
+                <h2 className="text-2xl font-semibold text-slate-900">
+                  {t.sections.changes.title}
+                </h2>
+                <p className="text-base text-slate-700 leading-relaxed">
+                  {t.sections.changes.content}
+                </p>
+              </div>
+
+              {/* Contact Us */}
+              <div className="space-y-4">
+                <h2 className="text-2xl font-semibold text-slate-900">
+                  {t.sections.contact.title}
+                </h2>
+                <p className="text-base text-slate-700 leading-relaxed">
+                  {t.sections.contact.content}{" "}
+                  <Link
+                    href={`/${currentLocale}/contact`}
+                    className="text-[var(--color-accent-primary)] hover:text-[var(--color-accent-tertiary)] transition underline"
+                  >
+                    {t.sections.contact.contactLink}
+                  </Link>.
+                </p>
+              </div>
+            </div>
+          </section>
+        </FadeInSection>
+      </main>
+      <Footer locale={currentLocale} t={dict.footer} />
+    </div>
   );
 }

@@ -1,243 +1,391 @@
 import type { Metadata } from "next";
-import { CourseActions } from "@/app/components/course-actions";
-import { ActivitiesEventsJsonLd, BreadcrumbJsonLd } from "@/app/components/json-ld";
-import { LumaEvents } from "@/app/components/luma-events";
-import { PageIntro } from "@/app/components/page-intro";
-import { Photo } from "@/app/components/photo";
-import { SmartLink } from "@/app/components/smart-link";
-import { AISAR_URL } from "@/app/constants/links";
+import { BreadcrumbJsonLd, ActivitiesEventsJsonLd } from "@/app/components/json-ld";
+import Image from "next/image";
+import { ThreadPage } from "@/app/components/thread-page";
+import { ThreadSet } from "@/app/components/thread-set";
+import { getDictionary } from "../dictionaries";
 import {
   getCourseOpportunities,
-  type CourseOpportunityId,
+  resolveApplyUrl,
 } from "@/app/data/course-opportunities";
 import { fillImpact } from "@/app/data/impact";
-import { PHOTOS, type PhotoId } from "@/app/data/photos";
-import { PAGE_PATHS, pageMetadata } from "@/app/utils/seo";
-import { isAppLocale, type AppLocale } from "@/i18n.config";
-import { getDictionary } from "../dictionaries";
-import styles from "./activities.module.css";
+import { AISAR_URL } from "@/app/constants/links";
+import type { AppLocale } from "@/i18n.config";
+import { isAppLocale } from "@/i18n.config";
+import { CourseAnnouncement } from "@/app/components/course-announcement";
+import { LumaEvents } from "@/app/components/luma-events";
+import { SiteFooter } from "@/app/components/site-footer";
+import { SmartLink, isExternal } from "@/app/components/smart-link";
+import { TitleBand } from "@/app/components/title-band";
+import { pageMetadata, PAGE_PATHS } from "@/app/utils/seo";
+import "@/app/site.css";
 
-type Props = { params: Promise<{ locale: string }> };
+/** Same photos and alt text as the live Programs page */
+const GALLERY = [
+  {
+    src: "/images/events/community-group-photo.jpg",
+    alt: "Large group photo from AI Safety Connect event showing community members",
+    w: 842,
+    h: 842,
+  },
+  {
+    src: "/images/events/coding-workshop-golden-hour.jpg",
+    alt: "Vibe coding workshop participants during golden hour",
+    w: 1080,
+    h: 1440,
+  },
+  {
+    src: "/images/events/baish-team-branding.jpg",
+    alt: "BAISH team photo with branding and Argentine flag at AI safety conference",
+    w: 1920,
+    h: 1440,
+  },
+  {
+    src: "/images/events/retreat-study-session.jpg",
+    alt: "Study group retreat session with natural lighting",
+    w: 1200,
+    h: 1600,
+  },
+  {
+    src: "/images/events/ai-safety-banner.jpg",
+    alt: "AI Safety Argentina banner at community event entrance",
+    w: 900,
+    h: 900,
+  },
+  {
+    src: "/images/events/team-argentina-flag.jpg",
+    alt: "Team photo holding Argentine flag at international AI safety event",
+    w: 1920,
+    h: 1440,
+  },
+];
 
-/** Courses with a page of their own, with the format and who it is for */
-const COURSE_PAGES: Partial<Record<CourseOpportunityId, string>> = {
-  "technical-ai-safety-course": PAGE_PATHS["activities/fundamentals"],
-  "technical-ai-safety-project": PAGE_PATHS["activities/workshop"],
+type CommunityItem = {
+  id: string;
+  title: string;
+  description: string;
+  cta: string | null;
+  link: string | null;
 };
 
-const GALLERY = Object.keys(PHOTOS) as PhotoId[];
+type PastProgram = {
+  eyebrow: string;
+  title: string;
+  description: string;
+  date: string;
+  location?: string;
+  cta: string;
+  link: string;
+};
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
-  return pageMetadata("activities", isAppLocale(locale) ? locale : "en");
+  const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
+  return pageMetadata("activities", currentLocale);
 }
 
-export default async function ActivitiesPage({ params }: Props) {
-  const { locale: param } = await params;
-  const locale: AppLocale = isAppLocale(param) ? param : "en";
-  const dict = await getDictionary(locale);
+export default async function ProgramsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
+  const dict = await getDictionary(currentLocale);
   const t = dict.activities;
-  const { courses, community, events, gallery, pastPrograms, sisterProjects } = t;
-  const { items: courseCopy, aisar, unsure, ...labels } = dict.courses;
-  const opportunities = await getCourseOpportunities();
-  const anyOpen = opportunities.some((c) => c.status === "applications_open");
-
+  const home = dict.home;
+  const lab = dict.lab;
+  const page = lab.programsPage;
+  const courses = await getCourseOpportunities();
+  const upcoming = t.courses.upcoming as { title: string; description: string }[];
+  const community = t.community.items as CommunityItem[];
+  const pastPrograms = (t.pastPrograms?.cards ?? []) as PastProgram[];
   const network = [
-    { ...sisterProjects.lanais, url: "https://lanais.org/" },
-    { ...sisterProjects.fair, url: "https://fair-uba.com/" },
+    { copy: t.lanais, url: "https://lanais.org/" },
+    { copy: t.fair, url: "https://fair-uba.com/" },
   ];
 
   return (
-    <>
-      <ActivitiesEventsJsonLd locale={locale} />
-      <BreadcrumbJsonLd
-        items={[
-          { name: t.breadcrumb.home, url: "" },
-          { name: t.breadcrumb.current, url: PAGE_PATHS.activities },
+    <div className="lab">
+      <ThreadPage />
+      <CourseAnnouncement locale={currentLocale} dict={dict} />
+      <main>
+        <ActivitiesEventsJsonLd locale={currentLocale} />
+        <BreadcrumbJsonLd
+          items={[
+            { name: dict.activities.breadcrumb.home, url: "" },
+            { name: dict.activities.breadcrumb.current, url: PAGE_PATHS.activities },
+          ]}
+          locale={currentLocale}
+        />
+
+      <TitleBand
+        locale={currentLocale}
+        homeLabel={lab.band.home}
+        eyebrow={dict.header.nav.activities}
+        title={t.title}
+        lede={<p>{t.description}</p>}
+        jumpLabel={lab.aboutPage.jump}
+        jumps={[
+          { href: "#courses", label: page.jumpCourses },
+          { href: "#community", label: page.jumpCommunity },
+          { href: "#events", label: dict.lab.events.jump },
+          { href: "#gallery", label: page.jumpGallery },
+          { href: "#network", label: page.jumpNetwork },
         ]}
-        locale={locale}
       />
 
-      <PageIntro
-        title={t.title}
-        jumpsLabel={dict.jumpLinksLabel}
-        jumps={[
-          { href: "#courses", label: t.jumps.courses },
-          { href: "#community", label: t.jumps.community },
-          { href: "#events", label: t.jumps.events },
-          { href: "#gallery", label: t.jumps.gallery },
-          { href: "#network", label: t.jumps.network },
-        ]}
-      >
-        <p>{t.description}</p>
-      </PageIntro>
-
-      <section className="wrap section" id="courses">
-        <div className="split">
-          <h2>{courses.title}</h2>
-          <div className="prose">
-            <p>{courses.description}</p>
-            <p>{fillImpact(courses.trackRecord, locale)}</p>
-            {!anyOpen && <p className="text-ink">{labels.notOpenYet}</p>}
+      {/* Courses: the same decision table as the home page, plus what's next */}
+      <section className="lab-section lab-section-tight" id="courses">
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <p className="lab-kicker">{t.courses.eyebrow}</p>
+            <h2 className="lab-h2">{t.courses.title}</h2>
+            <p className="lab-section-desc">{t.courses.description}</p>
+            <p className="lab-legend">{fillImpact(t.courses.trackRecord, currentLocale)}</p>
+          </header>
+          <div className="lab-table" role="table">
+            <div className="lab-trow lab-trow-head" role="row">
+              <span role="columnheader">{lab.programs.columns.program}</span>
+              <span role="columnheader">{lab.programs.columns.details}</span>
+              <span role="columnheader">{lab.programs.columns.status}</span>
+              <span role="columnheader" />
+            </div>
+            {courses.map((course) => {
+              const copy = home.activities.items[course.id];
+              return (
+                <div
+                  key={course.id}
+                  id={course.id}
+                  className="lab-trow"
+                  role="row"
+                >
+                  <div role="cell">
+                    <span className="lab-cell-eyebrow">{copy.eyebrow}</span>
+                    <h3 className="lab-trow-title">{copy.title}</h3>
+                    <p className="lab-trow-desc">{copy.description}</p>
+                  </div>
+                  <div role="cell">
+                    <ul className="lab-chips">
+                      <li>{copy.duration}</li>
+                      {lab.programs.chips[course.id].map((chip) => (
+                        <li key={chip}>{chip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div role="cell" className="lab-status">
+                    <span
+                      className="lab-status-dot"
+                      data-status={course.status}
+                    />
+                    <span>{lab.programs.status[course.status]}</span>
+                  </div>
+                  <div role="cell" className="lab-cell-cta">
+                    <a
+                      className="lab-button lab-button-sm"
+                      href={resolveApplyUrl(course)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {lab.programs.cta[course.status]}
+                    </a>
+                    <a
+                      className="lab-link lab-link-sm"
+                      href={course.learnMoreUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {home.activities.learnMore}
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+            <div className="lab-trow" role="row">
+              <div role="cell">
+                <span className="lab-cell-eyebrow">{home.aisar.eyebrow}</span>
+                <h3 className="lab-trow-title">{home.aisar.title}</h3>
+                <p className="lab-trow-desc">{lab.programs.aisar.description}</p>
+              </div>
+              <div role="cell">
+                <ul className="lab-chips">
+                  <li>{home.aisar.duration}</li>
+                  {lab.programs.aisar.chips.map((chip) => (
+                    <li key={chip}>{chip}</li>
+                  ))}
+                </ul>
+              </div>
+              <div role="cell" className="lab-status">
+                <span className="lab-status-dot" data-status="upcoming" />
+                <span>{lab.programs.aisar.status}</span>
+              </div>
+              <div role="cell" className="lab-cell-cta">
+                <a
+                  className="lab-button lab-button-sm"
+                  href={AISAR_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {home.aisar.visitWebsite}
+                </a>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <ul className="rows mt-12">
-          {opportunities.map((course) => {
-            const { title, description, duration, format, requirements } =
-              courseCopy[course.id];
-            return (
-              <li key={course.id} id={course.id} className="split">
-                <div>
-                  <h3 className={styles.course}>{title}</h3>
-                  <p className="small mt-1">
-                    {duration} · {format}
-                  </p>
-                </div>
-                <div className="prose">
-                  <p>{description}</p>
-                  {requirements.length > 0 && (
-                    <p className="small">{requirements.join(" · ")}</p>
-                  )}
-                  <CourseActions
-                    course={course}
-                    readMore={{
-                      label: labels.learnMore,
-                      href: COURSE_PAGES[course.id] ?? course.learnMoreUrl,
-                    }}
-                    locale={locale}
-                    dict={dict}
-                  />
-                </div>
-              </li>
-            );
-          })}
-          <li id="aisar" className="split">
-            <div>
-              <h3 className={styles.course}>{aisar.title}</h3>
-              <p className="small mt-1">
-                {aisar.duration} · {aisar.status}
-              </p>
-            </div>
-            <div className="prose">
-              <p>{aisar.description}</p>
-              <p className="small">{aisar.details.join(" · ")}</p>
-              <p>
-                <SmartLink href={AISAR_URL} locale={locale} className="link">
-                  {aisar.cta}
-                </SmartLink>
-              </p>
-            </div>
-          </li>
-        </ul>
-
-        <p className="mt-8 max-w-[75ch]">
-          <strong>{unsure.title}</strong> {unsure.text}{" "}
-          <SmartLink href="/contact#contact-form" locale={locale} className="link">
-            {unsure.cta}
-          </SmartLink>
-        </p>
-
-        <h3 className="mt-16">{courses.upcomingTitle}</h3>
-        <ul className="mt-5 grid gap-x-12 gap-y-6 md:grid-cols-3">
-          {courses.upcoming.map((course) => (
-            <li key={course.title} className="border-t border-rule pt-4">
-              <h4>{course.title}</h4>
-              <p className="mt-1">{course.description}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="wrap section split" id="community">
-        <div>
-          <h2>{community.title}</h2>
-          <p className="mt-4">{community.description}</p>
-          <Photo
-            id="retreat-study-session"
-            dict={dict}
-            sizes="(max-width: 700px) 100vw, 40vw"
-            className="mt-10 aspect-[4/5] max-md:aspect-[4/3]"
-          />
-        </div>
-        <ul className="rows">
-          {community.items.map((item) => (
-            <li key={item.id}>
-              <h3>{item.title}</h3>
-              <p className="mt-1">{fillImpact(item.description, locale)}</p>
-              {item.cta && item.link && (
-                <p className="mt-2">
-                  <SmartLink href={item.link} locale={locale} className="link">
-                    {item.cta}
-                  </SmartLink>
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="wrap section split" id="events">
-        <div className="prose">
-          <h2>{events.title}</h2>
-          <p>{events.description}</p>
-        </div>
-        <LumaEvents locale={locale} dict={dict} />
-      </section>
-
-      <section className="section" id="gallery">
-        <div className="wrap">
-          <h2>{gallery.title}</h2>
-        </div>
-        <ul className={styles.gallery} tabIndex={0} aria-label={gallery.title}>
-          {GALLERY.map((id) => (
-            <li key={id} style={{ aspectRatio: PHOTOS[id].width / PHOTOS[id].height }}>
-              <Photo id={id} dict={dict} sizes="(max-width: 700px) 80vw, 36rem" />
-            </li>
-          ))}
-        </ul>
-
-        <div className="wrap split mt-16">
-          <h3>{pastPrograms.title}</h3>
-          <ul className="rows">
-            {pastPrograms.items.map((program) => (
-              <li key={program.title}>
-                <h4>{program.title}</h4>
-                <p className="small text-grey">
-                  {program.date} · {program.location}
-                </p>
-                <p className="mt-2">{program.description}</p>
-                <p className="mt-2">
-                  <SmartLink href={program.link} locale={locale} className="link">
-                    {program.cta}
-                  </SmartLink>
-                </p>
+          <h3 className="lab-team-heading lab-upcoming-heading">
+            {t.courses.upcomingTitle}
+          </h3>
+          <ul className="lab-upcoming">
+            {upcoming.map((course) => (
+              <li key={course.title}>
+                <h4 className="lab-h3">{course.title}</h4>
+                <p className="lab-body">{course.description}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section className="wrap section split" id="network">
-        <div className="prose">
-          <h2>{sisterProjects.title}</h2>
-          <p>{sisterProjects.description}</p>
+      {/* Community: threads braid in a band above the list */}
+      <section className="lab-section" id="community">
+        <ThreadSet scene="rope" />
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <p className="lab-kicker">{t.community.eyebrow}</p>
+            <h2 className="lab-h2">{t.community.title}</h2>
+            <p className="lab-section-desc">{t.community.description}</p>
+          </header>
+          <div className="lab-band" data-thread-box aria-hidden="true" />
+          <ul className="lab-community">
+            {community.map((item) => (
+              <li key={item.id} data-thread-pulse>
+                <h3 className="lab-h3">{item.title}</h3>
+                <p className="lab-body">{fillImpact(item.description, currentLocale)}</p>
+                {item.cta && item.link && (
+                  <SmartLink
+                    href={item.link}
+                    locale={currentLocale}
+                    className="lab-link lab-link-sm"
+                  >
+                    {item.cta}
+                    <span aria-hidden="true">
+                      {isExternal(item.link) ? "↗" : "→"}
+                    </span>
+                  </SmartLink>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="rows">
-          {network.map((project) => (
-            <li key={project.url}>
-              <h3>{project.title}</h3>
-              <p className="small text-grey">{project.subtitle}</p>
-              <p className="mt-2">{project.description}</p>
-              <p className="mt-2">
-                <SmartLink href={project.url} locale={locale} className="link">
-                  {sisterProjects.cta}
-                </SmartLink>
-              </p>
+      </section>
+
+      {/* Upcoming events, live from the Luma calendar */}
+      <section className="lab-section lab-section-tight" id="events">
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <p className="lab-kicker">{dict.lab.events.eyebrow}</p>
+            <h2 className="lab-h2">{dict.lab.events.title}</h2>
+            <p className="lab-section-desc">{dict.lab.events.description}</p>
+          </header>
+          <LumaEvents locale={currentLocale} dict={dict} />
+        </div>
+      </section>
+
+      {/* Past events: a strip of photos to scroll sideways */}
+      <section className="lab-section lab-section-tight" id="gallery">
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <p className="lab-kicker">{t.gallery.eyebrow}</p>
+            <h2 className="lab-h2">{t.gallery.title}</h2>
+            <p className="lab-section-desc">{t.gallery.description}</p>
+          </header>
+        </div>
+        <ul className="lab-gallery" tabIndex={0} aria-label={t.gallery.title}>
+          {GALLERY.map((photo) => (
+            <li key={photo.src}>
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                width={photo.w}
+                height={photo.h}
+                sizes="(max-width: 820px) 80vw, 420px"
+                loading="lazy"
+              />
             </li>
           ))}
         </ul>
+        {pastPrograms.length > 0 && (
+          <div className="lab-wrap">
+            <h3 className="lab-team-heading lab-upcoming-heading">
+              {t.pastPrograms.title}
+            </h3>
+            <ul className="lab-upcoming">
+              {pastPrograms.map((program) => (
+                <li key={program.title}>
+                  <p className="lab-cell-eyebrow">
+                    {program.eyebrow} · {program.date}
+                  </p>
+                  <h4 className="lab-h3">{program.title}</h4>
+                  <p className="lab-body">{program.description}</p>
+                  {program.location && (
+                    <p className="lab-journey-meta">{program.location}</p>
+                  )}
+                  <SmartLink
+                    href={program.link}
+                    locale={currentLocale}
+                    className="lab-link lab-link-sm"
+                  >
+                    {program.cta}
+                    <span aria-hidden="true">→</span>
+                  </SmartLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
-    </>
+
+      {/* Sister projects: the threads fan out across the region */}
+      <section className="lab-section lab-section-tight" id="network">
+        <ThreadSet scene="fan" />
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <h2 className="lab-h2">{t.sisterProjects.title}</h2>
+            <p className="lab-section-desc">{t.sisterProjects.description}</p>
+          </header>
+          <div className="lab-band" data-thread-box aria-hidden="true" />
+          <div className="lab-table">
+            {network.map(({ copy, url }) => (
+              <div key={copy.title} className="lab-funder" data-thread-pulse>
+                <div>
+                  <p className="lab-trow-title">{copy.title}</p>
+                  <p className="lab-cell-eyebrow">{copy.subtitle}</p>
+                </div>
+                <p className="lab-trow-desc">{copy.description}</p>
+                <div className="lab-funder-links">
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="lab-link lab-link-sm"
+                  >
+                    {copy.visitWebsite}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      </main>
+      <SiteFooter locale={currentLocale} dict={dict} />
+    </div>
   );
 }
