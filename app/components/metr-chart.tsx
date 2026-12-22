@@ -222,17 +222,15 @@ export function MetrChart({
   const bandBottom = yPos(UNRELIABLE_MIN, scale);
 
   return (
-    <figure className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    <figure className="border-y border-rule py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="max-w-md text-base font-semibold text-slate-900">
-          {title}
-        </h3>
+        <h3>{title}</h3>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500">{scaleToggle.label}</span>
+          <span className="small">{scaleToggle.label}</span>
           <div
             role="group"
             aria-label={scaleToggle.label}
-            className="flex rounded-full border border-slate-200 bg-slate-50 p-0.5"
+            className="flex rounded-full border border-rule p-0.5"
           >
             {(["linear", "log"] as const).map((mode) => (
               <button
@@ -240,10 +238,10 @@ export function MetrChart({
                 type="button"
                 aria-pressed={scale === mode}
                 onClick={() => switchScale(mode)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                className={`rounded-full px-3 py-1 small transition-colors ${
                   scale === mode
-                    ? "bg-[var(--color-accent-primary)] text-white shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-ink text-white"
+                    : "hover:text-ink"
                 }`}
               >
                 {scaleToggle[mode]}
@@ -269,7 +267,7 @@ export function MetrChart({
             y={bandTop}
             width={PLOT_W}
             height={Math.max(bandBottom - bandTop, 0)}
-            className="fill-slate-100"
+            className="fill-tint"
             opacity={0.8}
           />
           <text
@@ -277,7 +275,7 @@ export function MetrChart({
             y={(bandTop + bandBottom) / 2 + 4}
             textAnchor="middle"
             fontStyle="italic"
-            className="fill-slate-400 text-[15px] sm:text-[11px]"
+            className="fill-grey text-[15px] sm:text-[11px]"
           >
             {unreliableZoneCaption}
           </text>
@@ -292,14 +290,14 @@ export function MetrChart({
                   x2={PLOT_RIGHT}
                   y1={ty}
                   y2={ty}
-                  className="stroke-slate-200"
+                  className="stroke-rule"
                   strokeDasharray="3 4"
                 />
                 <text
                   x={MARGIN.left - 8}
                   y={ty + 4}
                   textAnchor="end"
-                  className="fill-slate-500 text-[15px] sm:text-[11px]"
+                  className="fill-grey text-[15px] sm:text-[11px]"
                 >
                   {tick.label}
                 </text>
@@ -313,7 +311,7 @@ export function MetrChart({
             x2={PLOT_RIGHT}
             y1={PLOT_BOTTOM}
             y2={PLOT_BOTTOM}
-            className="stroke-slate-300"
+            className="stroke-grey"
           />
           {YEARS.map((year) => (
             <g key={year} className={year % 2 === 1 ? "" : "max-sm:hidden"}>
@@ -322,13 +320,13 @@ export function MetrChart({
                 x2={xPos(year)}
                 y1={PLOT_BOTTOM}
                 y2={PLOT_BOTTOM + 5}
-                className="stroke-slate-300"
+                className="stroke-grey"
               />
               <text
                 x={xPos(year)}
                 y={PLOT_BOTTOM + 22}
                 textAnchor="middle"
-                className="fill-slate-500 text-[15px] sm:text-[11px]"
+                className="fill-grey text-[15px] sm:text-[11px]"
               >
                 {year}
               </text>
@@ -340,7 +338,7 @@ export function MetrChart({
             x={MARGIN.left + PLOT_W / 2}
             y={VB_H - 10}
             textAnchor="middle"
-            className="fill-slate-600 text-[15px] font-medium sm:text-[11px]"
+            className="fill-ink-soft text-[15px] font-medium sm:text-[11px]"
           >
             {xAxisLabel}
           </text>
@@ -349,7 +347,7 @@ export function MetrChart({
             x={16}
             y={MARGIN.top + PLOT_H / 2}
             textAnchor="middle"
-            className="fill-slate-600 text-[15px] font-medium sm:text-[11px]"
+            className="fill-ink-soft text-[15px] font-medium sm:text-[11px]"
           >
             {yAxisLabel}
           </text>
@@ -358,7 +356,7 @@ export function MetrChart({
           <path
             d={pathD}
             fill="none"
-            stroke="var(--color-accent-primary)"
+            stroke="var(--color-violet)"
             strokeWidth={2.5}
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -381,8 +379,8 @@ export function MetrChart({
               r={c.label ? 4.5 : 3}
               className={
                 c.label
-                  ? "fill-white stroke-[var(--color-accent-primary)] [stroke-width:2] max-sm:[r:7]"
-                  : "fill-[var(--color-accent-secondary)] max-sm:[r:5]"
+                  ? "fill-ground stroke-violet [stroke-width:2] max-sm:[r:7]"
+                  : "fill-violet max-sm:[r:5]"
               }
               style={pointStyle(fractions[i])}
             />
@@ -401,7 +399,7 @@ export function MetrChart({
                       ((scale === "log" ? c.dyLog : undefined) ?? c.dy ?? 0)
                     }
                     textAnchor={c.anchor === "left" ? "end" : "middle"}
-                    className="fill-slate-600 text-[11.5px] font-medium"
+                    className="fill-ink-soft text-[11.5px] font-medium"
                     style={pointStyle(fractions[i])}
                   >
                     {c.label}
@@ -432,7 +430,7 @@ export function MetrChart({
                           ? "start"
                           : "middle"
                     }
-                    className="fill-slate-600 text-[16px] font-medium"
+                    className="fill-ink-soft text-[16px] font-medium"
                     style={pointStyle(fractions[i])}
                   >
                     {c.label}
@@ -451,7 +449,7 @@ export function MetrChart({
               strokeWidth={2}
               strokeDasharray="3 7"
               strokeLinecap="round"
-              className="stroke-slate-400 max-sm:[stroke-width:3]"
+              className="stroke-grey max-sm:[stroke-width:3]"
               style={pointStyle(totalLen)}
             />
           )}
@@ -463,13 +461,13 @@ export function MetrChart({
                 cx={xPos(outlier.year)}
                 cy={yPos(outlier.minutes, scale)}
                 r={4.5}
-                className="fill-white stroke-slate-400 [stroke-width:2] max-sm:[r:7]"
+                className="fill-ground stroke-grey [stroke-width:2] max-sm:[r:7]"
               />
               <text
                 x={xPos(outlier.year) - 10}
                 y={yPos(outlier.minutes, scale) + 4}
                 textAnchor="end"
-                className="fill-slate-500 text-[11.5px] font-medium max-sm:hidden"
+                className="fill-grey text-[11.5px] font-medium max-sm:hidden"
               >
                 {outlier.label}
               </text>
@@ -478,7 +476,7 @@ export function MetrChart({
         </svg>
       </div>
 
-      <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-slate-500">
+      <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 small">
         <span>
           {yAnchorLabels.thirtyMin} ≈ {taskExamples.short} ·{" "}
           {yAnchorLabels.sixteenHrs} ≈ {taskExamples.long}
@@ -487,7 +485,7 @@ export function MetrChart({
           href={sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="underline decoration-slate-300 underline-offset-2 transition hover:text-[var(--color-accent-primary)]"
+          className="link"
         >
           {sourceLabel}
         </a>

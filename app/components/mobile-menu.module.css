@@ -1,0 +1,42 @@
+.menu {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0 var(--gutter) 2rem;
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+
+.menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--header-height);
+}
+
+.close {
+  margin-right: -0.65rem;
+  padding: 0.65rem;
+  cursor: pointer;
+}
+
+.links {
+  margin-block: 1rem 2.5rem;
+  font: 600 clamp(2.1rem, 10vw, 2.8rem) / 1.1 var(--font-serif);
+  letter-spacing: -0.024em;
+}
+
+.links a {
+  display: block;
+  padding-block: 0.7rem;
+}
+
+.links a[aria-current] {
+  color: var(--color-violet);
+}

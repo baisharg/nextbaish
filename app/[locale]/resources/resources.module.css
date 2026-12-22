@@ -1,0 +1,21 @@
+/* Room under the text for the drawing, as in the home page's closing */
+.upside {
+  position: relative;
+  overflow: hidden;
+  min-height: 44rem;
+}
+
+.now {
+  margin-top: clamp(8rem, 13vw, 12rem);
+}
+
+@media (max-width: 700px) {
+  .upside {
+    min-height: 0;
+    padding-bottom: 14rem;
+  }
+
+  .now {
+    margin-top: 9rem;
+  }
+}
