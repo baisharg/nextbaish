@@ -1,26 +1,27 @@
 import type { Metadata } from "next";
-import type { ReactNode, CSSProperties } from "react";
-import { Geist_Mono, Source_Serif_4 } from "next/font/google";
+import type { ReactNode } from "react";
+import { Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
 import { ViewTransitions } from "next-view-transitions";
-import TimelineThreads from "../components/timeline-threads-loader";
-// import TimelineThreads from "../components/timeline-threads-with-controls"; // Uncomment for testing
 import { DeferredAnalytics } from "../components/deferred-analytics";
 import { PerformanceMonitor } from "../components/performance-monitor";
 import { WebSiteJsonLd } from "../components/json-ld";
 import { i18n, isAppLocale, type AppLocale } from "../../i18n.config";
 import { getDictionary } from "./dictionaries";
-import Head from "../head";
-import Header from "../components/header";
+import { CourseAnnouncement } from "../components/course-announcement";
+import { Footer } from "../components/footer";
+import { Header } from "../components/header";
 import "../globals.css";
 
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
+  // One variable file: every weight, and the optical sizes that give large
+  // headings their finer cut
+  weight: "variable",
+  axes: ["opsz"],
   variable: "--font-source-serif",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
-  style: "normal",
-  preload: true, // Preload since it's used for all headings (LCP element)
+  preload: true, // The headings are the largest thing on every page
   fallback: ["BAISH Serif Fallback", "Georgia", "Times New Roman", "serif"],
 });
 
@@ -33,16 +34,6 @@ const ttHovesPro = localFont({
   style: "normal", // Explicitly set normal style to prevent italic rendering on some devices
   fallback: ["system-ui", "-apple-system", "Arial"],
 });
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false, // Not critical for initial render
-  fallback: ["monospace"],
-});
-
-const TIMELINE_STYLE: CSSProperties = { opacity: 0.32 };
 
 export async function generateMetadata({
   params,
@@ -107,18 +98,17 @@ export default async function LocaleLayout({
 
   return (
     <ViewTransitions>
-      <html lang={currentLocale} suppressHydrationWarning>
-        <Head />
-        <body
-          className={`${ttHovesPro.variable} ${sourceSerif.variable} ${geistMono.variable} antialiased relative bg-[#f5f5f5] text-slate-900 overflow-x-hidden`}
-        >
+      <html
+        lang={currentLocale}
+        className={`${ttHovesPro.variable} ${sourceSerif.variable}`}
+        suppressHydrationWarning
+      >
+        <body>
           <WebSiteJsonLd />
-          <TimelineThreads
-            className="timeline-background fixed inset-0 -z-10"
-            style={TIMELINE_STYLE}
-          />
+          <CourseAnnouncement locale={currentLocale} dict={dict} />
           <Header locale={currentLocale} t={dict.header} />
-          {children}
+          <main>{children}</main>
+          <Footer locale={currentLocale} dict={dict} />
           <DeferredAnalytics />
           <PerformanceMonitor />
         </body>

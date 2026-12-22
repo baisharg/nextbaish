@@ -1,79 +1,49 @@
 import Image from "next/image";
-import { TeamLinksRow } from "./team-card";
-import { renderWithBioLinks } from "@/app/utils/footnotes";
+import type { ReactNode } from "react";
 import { initials, type TeamMember } from "@/app/data/team";
-import { BioDialog } from "./bio-dialog";
+import { TeamLinksRow } from "./team-links";
 
-function MemberFace({ member }: { member: TeamMember }) {
+/** Square portrait. Most photos are cut-outs, so the tint shows behind them. */
+export function MemberPhoto({ member, sizes }: { member: TeamMember; sizes: string }) {
+  if (!member.photo) {
+    return (
+      <div
+        className="grid aspect-square place-items-center bg-tint font-serif text-4xl font-semibold text-violet"
+        aria-hidden="true"
+      >
+        {initials(member.name)}
+      </div>
+    );
+  }
   return (
-    <div className="lab-member-photo">
-      {member.photo ? (
-        <Image
-          src={member.photo}
-          alt=""
-          width={400}
-          height={400}
-          sizes="(max-width: 820px) 45vw, 220px"
-        />
-      ) : (
-        <span aria-hidden="true">{initials(member.name)}</span>
-      )}
-    </div>
+    <Image
+      src={member.photo}
+      alt=""
+      width={400}
+      height={400}
+      sizes={sizes}
+      className="photo aspect-square"
+    />
   );
 }
 
-/**
- * Team grid item: square photo, name and role. With a bio, the card opens it
- * in a dialog; without one it shows the person's links directly.
- */
+/** One person in a team grid: photo, name, role and profiles. */
 export function MemberCard({
   member,
   role,
-  bio,
-  readBioLabel,
-  closeLabel,
+  children,
 }: {
   member: TeamMember;
   role?: string;
-  bio?: string;
-  readBioLabel: string;
-  closeLabel: string;
+  children?: ReactNode;
 }) {
-  const face = (
-    <>
-      <MemberFace member={member} />
-      <span className="lab-member-name">{member.name}</span>
-      {role && <span className="lab-member-role">{role}</span>}
-    </>
-  );
-
-  if (!bio) {
-    return (
-      <li className="lab-member">
-        {face}
-        <TeamLinksRow links={member.links} className="mt-2" />
-      </li>
-    );
-  }
-
   return (
     <li>
-      <BioDialog
-        card={face}
-        label={member.name}
-        openLabel={readBioLabel}
-        closeLabel={closeLabel}
-      >
-        <div className="lab-dialog-head">
-          <MemberFace member={member} />
-          <div>
-            <h3 className="lab-member-name">{member.name}</h3>
-            {role && <p className="lab-member-role">{role}</p>}
-            <TeamLinksRow links={member.links} gap="md" className="mt-3" />
-          </div>
-        </div>
-        <p className="lab-dialog-bio">{renderWithBioLinks(bio)}</p>
-      </BioDialog>
+      <MemberPhoto member={member} sizes="(max-width: 700px) 45vw, 220px" />
+      <h4 className="mt-3">{member.name}</h4>
+      {role && <p className="small mt-1 leading-snug">{role}</p>}
+      {children}
+      <TeamLinksRow name={member.name} links={member.links} />
     </li>
   );
 }

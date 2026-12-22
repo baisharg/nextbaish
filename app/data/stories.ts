@@ -59,14 +59,22 @@ export const SUCCESS_STORIES: SuccessStoryMeta[] = [
   { id: "ana-vicky", name: "Ana & Vicky" },
 ];
 
-export function featuredStories(): SuccessStoryMeta[] {
-  return SUCCESS_STORIES.filter((story) => story.featured);
-}
-
 /** Merges the roster metadata with the translated copy for the current locale. */
 export function withStoryCopy(
   stories: SuccessStoryMeta[],
   copy: Record<SuccessStoryId, SuccessStoryCopy>,
 ): SuccessStory[] {
   return stories.map((story) => ({ ...story, ...copy[story.id] }));
+}
+
+/** The stops of a story's path: "TAIS → ARENA" is ["TAIS", "ARENA"] */
+export const pathStops = (story: SuccessStory): string[] =>
+  story.path.split("→").map((stop) => stop.trim());
+
+/**
+ * Where the person is now: their role on the team roster (`about.team.roles`
+ * in the dictionaries), or else the last stop of their path.
+ */
+export function whereNow(story: SuccessStory, roles: Record<string, string>): string {
+  return roles[story.id] ?? pathStops(story).at(-1) ?? "";
 }

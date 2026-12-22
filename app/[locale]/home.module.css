@@ -1,0 +1,230 @@
+/* ---------- opening: the drawing runs behind the site header too ---------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(45rem, 100svh, 58rem);
+  margin-top: calc(-1 * var(--header-height));
+  padding-top: calc(var(--header-height) + clamp(1.5rem, 3.5vw, 3rem));
+}
+
+.hero h1 {
+  max-width: 12em;
+}
+
+.hero :global(.lede) {
+  max-width: min(27em, 43vw);
+  margin-top: 1.6rem;
+}
+
+.now {
+  margin-top: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.afterNow {
+  margin-top: 1.1rem;
+}
+
+/* ---------- why ---------- */
+
+.why {
+  padding-top: var(--gap);
+}
+
+.outcomes {
+  max-width: 22em;
+  font-size: clamp(1.7rem, 3.5vw, 3.3rem);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.018em;
+}
+
+/* The future where it does not go well loses its colour, as in the drawing */
+.outcomes span {
+  color: var(--color-grey);
+}
+
+.reasons {
+  display: grid;
+  grid-template-columns: 5fr 4fr 3fr;
+  gap: 2rem 3rem;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+/* ---------- programs ---------- */
+
+.programs {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.courses {
+  margin-top: 2rem;
+}
+
+.courses li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1.5rem;
+}
+
+.courses h3 {
+  font-size: clamp(1.45rem, 2.25vw, 2.05rem);
+}
+
+.courses h3 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.courses p {
+  grid-column: 1;
+}
+
+.courses li > a {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.coursesNote {
+  margin-top: 1.75rem;
+}
+
+.workshopPhoto {
+  aspect-ratio: 3 / 4;
+}
+
+/* ---------- people: photos run off the page, text keeps the margin ---------- */
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+}
+
+.community {
+  grid-area: 1 / 1 / 2 / 6;
+  align-self: end;
+  padding: 0 2.5rem 2.5rem var(--gutter);
+}
+
+@media (min-width: 88rem) {
+  .community {
+    padding-left: calc((100vw - var(--page-width)) / 2 + var(--gutter));
+  }
+}
+
+.flagPhoto {
+  grid-area: 1 / 6 / 2 / 13;
+  aspect-ratio: 4 / 3;
+  max-height: 46rem;
+}
+
+.groupPhoto {
+  grid-area: 2 / 2 / 3 / 6;
+  aspect-ratio: 1;
+}
+
+.members {
+  grid-area: 2 / 6 / 3 / 13;
+  max-width: 54rem;
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--gutter) 0 clamp(2rem, 5vw, 5rem);
+}
+
+.members h2 + * {
+  margin-top: 1rem;
+}
+
+.members figure,
+.members figure + p {
+  margin-top: 2.25rem;
+}
+
+.paper {
+  font-size: 1.25rem;
+}
+
+/* ---------- closing ---------- */
+
+.closing {
+  position: relative;
+  overflow: hidden;
+  min-height: 52rem;
+  /* The drawing runs down to the footer */
+  margin-bottom: calc(-1 * var(--gap));
+}
+
+.closingNow {
+  margin-top: clamp(9rem, 15vw, 13rem);
+}
+
+.way:hover,
+li:hover > h3 > .way {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 700px) {
+  .reasons,
+  .programs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workshopPhoto {
+    aspect-ratio: 4 / 3;
+    object-position: 50% 45%;
+  }
+
+  /* The lines need the width: they get a band of their own under the button */
+  .hero {
+    min-height: 0;
+    padding-top: calc(var(--header-height) + 0.75rem);
+    padding-bottom: 17rem;
+  }
+
+  .hero :global(.lede) {
+    max-width: none;
+    margin-top: 1.1rem;
+  }
+
+  .now {
+    margin-top: 7.5rem;
+  }
+
+  /* Above the button, where no line falls */
+  .afterNow {
+    position: absolute;
+    margin-top: -8.4rem;
+  }
+
+  .people {
+    display: block;
+  }
+
+  .community {
+    padding: 0 var(--gutter) 2rem;
+  }
+
+  .groupPhoto {
+    width: 62%;
+    margin: 1rem 0 0 auto;
+  }
+
+  .members {
+    padding: 2.5rem var(--gutter) 0;
+  }
+
+  .closing {
+    min-height: 0;
+    padding-bottom: 15rem;
+  }
+
+  .closingNow {
+    margin-top: 10rem;
+  }
+}

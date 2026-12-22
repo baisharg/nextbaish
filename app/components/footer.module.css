@@ -1,0 +1,31 @@
+.footer {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 0.9rem 3rem;
+  margin-top: var(--gap);
+  padding-block: 2.25rem;
+  color: var(--color-ink-soft);
+  font-size: 0.92rem;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.6rem;
+}
+
+.links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.funders {
+  max-width: none;
+}
+
+@media (max-width: 1150px) {
+  .footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

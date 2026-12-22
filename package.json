@@ -14,19 +14,17 @@
     "optimize-logo": "node scripts/optimize-logo.js",
     "optimize-images": "node scripts/optimize-images.js",
     "generate-favicon": "node scripts/generate-favicon.js",
-    "generate-og-default": "node scripts/generate-og-default.js"
+    "generate-og-default": "bun scripts/generate-og-default.ts"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.1.1",
     "@hugeicons/react": "^1.1.6",
-    "@tanstack/react-virtual": "^3.13.23",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "next": "^16.2.3",
     "next-view-transitions": "^0.3.5",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "vgpu": "^0.3.1",
     "web-vitals": "^5.2.0"
   },
   "devDependencies": {
