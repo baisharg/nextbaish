@@ -1,334 +1,78 @@
 # BAISH — Buenos Aires AI Safety Hub
 
-A bilingual AI Safety content hub built with Next.js 16, featuring curated resources, research projects, events, workshops, and educational content in English and Spanish.
+The BAISH website, in English and Spanish: [baish.com.ar](https://baish.com.ar).
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.1-black)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19.2-blue)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8)](https://tailwindcss.com/)
+Built with Next.js 16, React 19, TypeScript and Tailwind CSS v4, run with
+[Bun](https://bun.sh), and deployed on Vercel from `main`.
 
-## Project Overview
-
-**BAISH** (Buenos Aires AI Safety Hub) is a platform dedicated to AI safety education and research, featuring:
-
-- Fully bilingual content (English/Spanish)
-- Curated AI safety learning resources with self-study paths
-- Research project showcase with category filtering
-- Events calendar with lu.ma integration
-- Agentic coding workshop page
-- Newsletter subscription via Substack
-- Contact page with FAQ accordion
-- Team profiles with photos
-- Animated SVG background with 60fps performance
-- Structured data (JSON-LD) for SEO
-
-## Tech Stack
-
-| Category | Technology |
-|---|---|
-| Framework | Next.js 16.1 (App Router, Turbopack) |
-| Runtime & Package Manager | Bun |
-| UI Library | React 19.2 |
-| Styling | Tailwind CSS v4 (via PostCSS) |
-| Language | TypeScript 5.9 (strict mode) |
-| Icons | Hugeicons (core-free-icons) |
-| Animations | View Transitions API (next-view-transitions) |
-| Analytics | Vercel Analytics & Speed Insights |
-| Code Quality | ESLint v9 (flat config) + React Compiler |
-| Fonts | Source Serif 4 (Google Fonts), TT Hoves Pro |
-| Deployment | Vercel (configured via vercel.json) |
-
-## Getting Started
-
-### Prerequisites
-
-- [Bun](https://bun.sh) 1.0+
-
-### Installation
+## Run it
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/baisharg/nextbaish
 cd nextbaish
 bun install
+bun dev          # http://localhost:3000
 ```
 
-### Development
+No configuration is needed. Two optional variables go in `.env.local`:
 
-```bash
-# Start Turbopack dev server at http://localhost:3000
-bun dev
-
-# Restart dev server (kills existing, starts fresh)
-bun run restart:dev
-
-# Build for production
-bun run build
-
-# Start production server
-bun start
-
-# Restart production server (kills, rebuilds, starts)
-bun run restart:prod
-```
-
-### Code Quality
-
-```bash
-# Lint
-bun lint
-
-# Auto-fix linting issues
-bun run lint:fix
-
-# Type check
-bunx tsc --noEmit
-```
-
-### Optimization Tools
-
-```bash
-# Bundle analysis (generates .next/analyze/*.html reports)
-bun run analyze
-
-# Optimize logo variants (WebP, AVIF, PNG at multiple sizes)
-bun run optimize-logo
-
-# Batch optimize all images to WebP/AVIF with responsive sizes
-bun run optimize-images
-
-# Generate favicon variants
-bun run generate-favicon
-```
-
-## Routes
-
-All routes are available in both English (`/en`) and Spanish (`/es`):
-
-| Route | Description |
+| Variable | What it does |
 |---|---|
-| `/` | Homepage — mission statement, animated background, newsletter signup |
-| `/about` | About — team profiles, mission, values |
-| `/activities` | Events — activity sections, lu.ma calendar, events carousel |
-| `/research` | Research — project showcase with category filtering |
-| `/resources` | Resources — self-study paths, reading lists, Airtable timeline |
-| `/agentic-coding-workshop` | Workshop — agentic coding workshop details |
-| `/contact` | Contact — methods (WhatsApp, Email, LinkedIn) + FAQ accordion |
+| `LUMA_API_KEY` | Reads events from Luma's official API instead of its public endpoint |
+| `BAISH_COURSE_OPPORTUNITIES_URL` | JSON that says which courses have applications open |
+
+## Change it
+
+| To change | Edit |
+|---|---|
+| Any text | `app/[locale]/dictionaries/en.json` and `es.json` (both, same keys) |
+| Headline numbers | `app/data/impact.ts` |
+| The team | `app/data/team.ts`, with roles and bios in the dictionaries |
+| Stories, funders, photos, courses | The file of that name in `app/data/` |
+| Links to WhatsApp, Instagram and so on | `app/constants/links.ts` |
+| Colours, type, shared styles | `app/globals.css` |
+
+Then check it:
+
+```bash
+bun test && bun run lint && bunx tsc --noEmit && bun run build
+```
+
+[CLAUDE.md](./CLAUDE.md) explains the structure, the design rules and the
+drawing on the home page.
+
+## Pages
+
+| Path | Page |
+|---|---|
+| `/` | Home |
+| `/about` | Track record, stories, team, funders |
+| `/activities` | Programs: courses, community, events |
+| `/activities/fundamentals`, `/workshop`, `/reading` | One activity each |
+| `/research` | BAISH Labs, research directions, publications |
+| `/resources` | The case for taking AI seriously, and where to read more |
+| `/contact` | Form, other ways to reach us, questions |
+| `/agentic-coding-workshop` | Materials of the 2025 workshop |
 | `/privacy-policy` | Privacy policy |
 
-## Project Structure
+Each exists under `/en` and `/es`. A path without either goes to the visitor's
+language.
 
-```
-app/
-├── [locale]/                    # Internationalized routes (en/es)
-│   ├── page.tsx                 # Homepage
-│   ├── about/page.tsx
-│   ├── activities/page.tsx
-│   ├── agentic-coding-workshop/page.tsx
-│   ├── contact/page.tsx
-│   ├── privacy-policy/page.tsx
-│   ├── research/page.tsx
-│   ├── resources/page.tsx
-│   ├── layout.tsx               # Locale-specific layout
-│   ├── dictionaries.ts          # Dictionary loader
-│   └── dictionaries/
-│       ├── en.json              # English translations
-│       └── es.json              # Spanish translations
-├── api/
-│   └── analytics/web-vitals/route.ts  # Web vitals API endpoint
-├── components/                  # React components 
-│   ├── header.tsx / header.css  # Main navigation
-│   ├── mobile-menu.tsx          # Mobile navigation drawer
-│   ├── footer.tsx               # Footer of the older pages (activities/*, privacy, workshop)
-│   ├── site-footer.tsx          # Footer of the main pages
-│   ├── title-band.tsx           # Opening band of the inner pages
-│   ├── course-announcement.tsx  # Bar shown while course applications are open
-│   ├── luma-events.tsx          # Upcoming and past events from Luma
-│   ├── member-card.tsx          # Team card that opens the bio in a dialog
-│   ├── story-list.tsx           # Member testimonials
-│   ├── smart-link.tsx           # Locale-aware link for internal and external hrefs
-│   ├── animated-title.tsx       # View transitions title (per-word)
-│   ├── transition-link.tsx      # View transitions link wrapper
-│   ├── fade-in-section.tsx      # Scroll-triggered fade-in
-│   ├── timeline-threads.tsx / .css  # Animated SVG background (60fps)
-│   ├── timeline-threads-loader.tsx  # LCP-deferred timeline loader
-│   ├── timeline-threads-with-controls.tsx
-│   ├── thread-control-panel.tsx / .css
-│   ├── team-card.tsx            # Team avatar, text and bio cards
-│   ├── scroll-to-button.tsx     # Scroll-to-top button
-│   ├── json-ld.tsx              # Structured data (SEO)
-│   ├── deferred-analytics.tsx   # Deferred analytics loading
-│   ├── rum-monitor.tsx          # Real User Monitoring
-│   └── performance-monitor.tsx  # Performance monitoring
-├── hooks/
-│   ├── use-fade-in.ts           # IntersectionObserver hook
-│   ├── use-isomorphic-layout-effect.ts  # SSR-safe useLayoutEffect
-│   ├── use-lcp-complete.ts      # LCP detection hook
-│   └── use-prefers-reduced-motion.ts  # Motion preference hook
-├── data/
-│   ├── impact.ts                # Headline numbers + fillImpact() for dictionary placeholders
-│   ├── team.ts                  # Team roster (groups, photos, links)
-│   ├── stories.ts               # Success story metadata
-│   ├── funders.ts               # Funder logos and links
-│   ├── resources.ts             # AI safety learning resources
-│   └── course-opportunities.ts  # Course listings
-├── renderers/
-│   └── webgl-renderer.ts       # GPU-accelerated WebGL renderer
-├── utils/
-│   ├── locale.ts                # Locale utilities
-│   ├── seo.ts                   # SEO metadata utilities
-│   ├── thread-utils.ts          # Timeline animation utilities
-│   ├── footnotes.tsx            # Footnote rendering system
-│   └── create-renderer.ts      # Renderer factory
-├── types/
-│   └── renderer.ts              # Renderer type definitions
-├── workers/
-│   ├── generate-threads.ts      # Seeded thread generation
-│   ├── animation.worker.ts      # Animation worker
-│   └── animation-types.ts       # Animation type definitions
-├── head.tsx                     # Resource hints
-├── globals.css                  # Tailwind + CSS custom properties
-└── layout.tsx                   # Root layout
+## Images and fonts
 
-public/
-├── images/
-│   ├── logos/                   # Optimized logo variants
-│   ├── optimized/               # Batch-optimized images
-│   ├── events/                  # Event gallery images
-│   └── team/                    # Team member photos
-├── icons/                       # github.svg, linkedin.svg
-├── fonts/                       # TT Hoves Pro
-└── (favicons, site.webmanifest)
+`bun run generate-favicon`, `generate-og-default`, `optimize-logo` and
+`optimize-images` regenerate the image files in `public/`.
 
-scripts/
-├── optimize-logo.js             # Logo optimization
-├── optimize-images.js           # Batch image optimization
-├── generate-favicon.js          # Favicon generation
-├── restart-dev.sh               # Dev server restart
-└── restart-prod.sh              # Production server restart
-
-docs/
-├── view-transitions-guide.md
-├── view-transitions-implementation-plan.md
-└── ux-review-homepage.md
-
-.github/workflows/
-└── lighthouse-ci.yml            # Automated Lighthouse CI
-```
-
-## Key Features
-
-### Bilingual Support (EN/ES)
-
-Dictionary-based internationalization with server-side translation loading. All content is available in English and Spanish via `app/[locale]/dictionaries/`. Language switcher in the header. i18n config defined in `i18n.config.ts`.
-
-### Fonts
-
-The body uses TT Hoves Pro at normal width and slant. The web file keeps every glyph and the full variable weight range. If the source changes, regenerate it with FontTools 4.65.0 and Brotli from the project root.
+The body font is TT Hoves Pro at normal width and slant, with every glyph and
+the full weight range. If the source changes, regenerate the web file with
+FontTools 4.65.0 and Brotli:
 
 ```sh
 fonttools varLib.instancer --no-optimize --no-recalc-timestamp public/fonts/tt-hoves-pro/TT-Hoves-Pro-Variable.woff2 wdth=drop slnt=drop -o public/fonts/tt-hoves-pro/TT-Hoves-Pro-Upright.woff2
 ```
 
-### Animated Timeline Background
-
-Each visible section uses an OffscreenCanvas with a dedicated animation worker.
-
-- Float32Array for memory efficiency
-- Seeded thread generation and animation in the same worker (`animation.worker.ts`)
-- WebGPU renderer with a WebGL fallback
-- IntersectionObserver for battery optimization (pauses when off-screen)
-- The fixed background waits for LCP on pages without section canvases
-
-### View Transitions
-
-Smooth page transitions using the View Transitions API (`next-view-transitions`):
-
-- Per-word title animations (first 5 words) via `AnimatedTitle`
-- `TransitionLink` wrapper for Next.js Link
-- Progressive enhancement for unsupported browsers
-
-### SEO
-
-- Structured data via `json-ld.tsx` (Organization, BreadcrumbList, Events)
-- Page metadata generation via `utils/seo.ts`
-- Proper locale metadata for bilingual routes
-
-### Performance Optimizations
-
-- React Compiler enabled (automatic memoization, no manual memo/useCallback)
-- SWC minification (default in Next.js 16)
-- Dynamic imports for below-fold components
-- IntersectionObserver-based lazy loading (calendar, Airtable embed)
-- `content-visibility: auto` and CSS containment
-- Font preload with `display: swap`
-- Image optimization (AVIF, WebP) with build-time scripts
-- Web workers for animation calculations
-- `useIsomorphicLayoutEffect` for CLS-free DOM measurements
-- `usePrefersReducedMotion` hook for accessibility
-- Bundle analysis via `@next/bundle-analyzer`
-
-## Configuration
-
-### next.config.ts
-
-- React Compiler enabled
-- Image optimization (AVIF, WebP)
-- Package import optimization (`@vercel/*`, `@tanstack/react-virtual`)
-- Bundle analyzer (enabled with `ANALYZE=true`)
-- Production console.log removal (keeps error/warn)
-- Strict mode enabled
-
-### vercel.json
-
-Configures Bun as the build runtime on Vercel (`bun --bun next build`).
-
-### ESLint
-
-ESLint v9 flat config (`eslint.config.mjs`) with TypeScript support via `typescript-eslint`. Key rules: no unused vars (except `_` prefixed), no explicit `any`, `prefer-const`, restricted `console` usage. Console allowed in debug/monitor components and workers.
-
-### Internationalization
-
-Translations live in `app/[locale]/dictionaries/en.json` and `es.json`. Never use inline ternary translations — always use dictionary references. Template variables (`{variable}`) for dynamic content. FAQ accordion supports `{resourcesLink}` and `{email}` template variables.
-
-## Performance Monitoring
-
-### Lighthouse CI
-
-Automated on PRs via `.github/workflows/lighthouse-ci.yml`. Tests homepage and resources page on both mobile and desktop. Configs: `lighthouserc.json` (mobile) and `lighthouserc-desktop.json` (desktop).
-
-### Real User Monitoring
-
-Core Web Vitals tracking via `rum-monitor.tsx` and the `web-vitals` library. API endpoint at `/api/analytics/web-vitals`. Integrated with Vercel Analytics.
-
-## Deployment
-
-### Vercel (Production)
-
-The project is configured for Vercel via `vercel.json`. Push to main to deploy. Features: Brotli/Gzip compression, edge caching, automatic HTTPS, preview deployments, analytics.
-
-### Manual
-
-```bash
-bun run build
-bun start
-```
-
-## Documentation
-
-- **[CLAUDE.md](./CLAUDE.md)** — Detailed project documentation and coding conventions
-- **[docs/view-transitions-guide.md](./docs/view-transitions-guide.md)** — View Transitions API implementation guide
-
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make changes (add translations to both `en.json` and `es.json`)
-4. Run `bun run build` to verify
-5. Submit a pull request
+Work on a branch and open a pull request. Use present-tense commit subjects.
 
-Use present-tense commit messages. Reference issue IDs when relevant.
-
-## Contact
-
-- Website: [baish.com.ar](https://baish.com.ar)
-- WhatsApp: [Join our community](https://chat.whatsapp.com/BlgwCkQ8jmpB2ofIxiAi9P)
+Questions: [join the WhatsApp community](https://chat.whatsapp.com/BlgwCkQ8jmpB2ofIxiAi9P).

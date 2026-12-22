@@ -1,295 +1,194 @@
 import type { Metadata } from "next";
+import { Futures } from "@/app/components/futures/futures";
 import { BreadcrumbJsonLd } from "@/app/components/json-ld";
-import { ThreadPage } from "@/app/components/thread-page";
-import { ThreadSet } from "@/app/components/thread-set";
 import { MetrChart } from "@/app/components/metr-chart";
-import type { Risk } from "@/app/components/concrete-risks";
-import { getDictionary } from "../dictionaries";
+import { PageIntro } from "@/app/components/page-intro";
+import { SmartLink } from "@/app/components/smart-link";
+import {
+  LUMA_CALENDAR_URL,
+  NEWSLETTER_SUBSCRIBE_URL,
+  WHATSAPP_URL,
+} from "@/app/constants/links";
 import { fillImpact } from "@/app/data/impact";
-import type { AppLocale } from "@/i18n.config";
-import { isAppLocale } from "@/i18n.config";
-import { CourseAnnouncement } from "@/app/components/course-announcement";
-import { SiteFooter } from "@/app/components/site-footer";
-import { SmartLink, isExternal } from "@/app/components/smart-link";
-import { TitleBand } from "@/app/components/title-band";
-import { pageMetadata, PAGE_PATHS } from "@/app/utils/seo";
-import "@/app/site.css";
+import { PAGE_PATHS, pageMetadata } from "@/app/utils/seo";
+import { isAppLocale, type AppLocale } from "@/i18n.config";
+import { getDictionary } from "../dictionaries";
+import styles from "./resources.module.css";
 
-type StudyItem = {
-  name: string;
-  description: string;
-  category: string;
-  createdBy: string;
-  url: string;
-};
+type Props = { params: Promise<{ locale: string }> };
 
-type Related = { title: string; description: string; url: string };
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
-  return pageMetadata("resources", currentLocale);
+  return pageMetadata("resources", isAppLocale(locale) ? locale : "en");
 }
 
-export default async function ResourcesPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
-  const dict = await getDictionary(currentLocale);
-  const r = dict.resources;
-  const s = r.sections;
-  const lab = dict.lab;
-  const page = lab.resourcesPage;
-  const risks = s.concreteRisks.risks as Risk[];
-  const study = s.selfStudy;
-  const reading = [
-    { title: study.fundamentalReading.title, items: study.fundamentalReading.items as StudyItem[] },
-    { title: study.standardCourses.title, items: study.standardCourses.items as StudyItem[] },
-  ];
-  const related = study.relatedResources;
-  const relatedItems: Related[] = [
-    related.eventsTraining,
-    related.aiDigest,
+/**
+ * The case for taking AI seriously: the evidence, what could go wrong, and
+ * what could go right. The futures drawing marks that last turn.
+ */
+export default async function ResourcesPage({ params }: Props) {
+  const { locale: param } = await params;
+  const locale: AppLocale = isAppLocale(param) ? param : "en";
+  const dict = await getDictionary(locale);
+  const t = dict.resources;
+  const { evidence, risks, upside, study } = t;
+  const { involved } = dict.home;
+
+  const readings = [study.fundamentalReading, study.standardCourses];
+  const nextSteps = [
+    { ...involved.social, href: LUMA_CALENDAR_URL },
+    { ...involved.whatsapp, href: WHATSAPP_URL },
+    { ...involved.newsletter, href: NEWSLETTER_SUBSCRIBE_URL },
   ];
 
   return (
-    <div className="lab">
-      <ThreadPage />
-      <CourseAnnouncement locale={currentLocale} dict={dict} />
-      <main>
-        <BreadcrumbJsonLd
-          items={[
-            { name: dict.resources.breadcrumb.home, url: "" },
-            { name: dict.resources.breadcrumb.current, url: PAGE_PATHS.resources },
-          ]}
-          locale={currentLocale}
-        />
-
-      <TitleBand
-        locale={currentLocale}
-        homeLabel={lab.band.home}
-        eyebrow={r.hero.eyebrow}
-        title={r.title}
-        lede={<p>{r.description}</p>}
-        jumpLabel={lab.aboutPage.jump}
-        jumps={[
-          { href: "#evidence", label: page.jumpEvidence },
-          { href: "#risks", label: page.jumpRisks },
-          { href: "#study", label: page.jumpStudy },
+    <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: t.breadcrumb.home, url: "" },
+          { name: t.breadcrumb.current, url: PAGE_PATHS.resources },
         ]}
+        locale={locale}
       />
 
-      {/* Evidence: the METR chart carries this section, so no threads here */}
-      <section className="lab-section lab-section-tight" id="evidence">
-        <div className="lab-wrap">
-          <header className="lab-section-head">
-            <h2 className="lab-h2">{s.evidence.heading}</h2>
-            <p className="lab-section-desc">{s.evidence.intro}</p>
-          </header>
-          <div className="lab-chart">
-            <MetrChart
-              title={s.evidence.chart.title}
-              xAxisLabel={s.evidence.chart.xAxisLabel}
-              yAxisLabel={s.evidence.chart.yAxisLabel}
-              scaleToggle={s.evidence.chart.scaleToggle}
-              yAnchorLabels={s.evidence.chart.yAnchorLabels}
-              taskExamples={s.evidence.chart.taskExamples}
-              unreliableZoneCaption={s.evidence.chart.unreliableZoneCaption}
-              sourceLabel={s.evidence.chart.sourceLabel}
-              sourceUrl={s.evidence.chart.sourceUrl}
-            />
-          </div>
-          <div className="lab-prose lab-prose-wide">
-            {s.evidence.explanation.paragraphs.map((paragraph) => (
-              <p key={paragraph.slice(0, 32)}>{paragraph}</p>
-            ))}
-          </div>
-          <dl className="lab-evidence-stats">
-            {s.evidence.stats.items.map((stat) => (
-              <div key={stat.value}>
-                <dd>{stat.value}</dd>
-                <dt>{stat.label}</dt>
-                <p>{stat.note}</p>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+      <PageIntro
+        title={t.title}
+        jumpsLabel={dict.jumpLinksLabel}
+        jumps={[
+          { href: "#evidence", label: t.jumps.evidence },
+          { href: "#risks", label: t.jumps.risks },
+          { href: "#study", label: t.jumps.study },
+        ]}
+      >
+        <p>{t.description}</p>
+      </PageIntro>
 
-      {/* Risks: every one visible, as labelled rows */}
-      <section className="lab-section lab-section-tight" id="risks">
-        <div className="lab-wrap">
-          <header className="lab-section-head">
-            <h2 className="lab-h2">{s.concreteRisks.heading}</h2>
-            <p className="lab-section-desc">{s.concreteRisks.intro}</p>
-          </header>
-          <ol className="lab-risks">
-            {risks.map((risk, i) => (
-              <li key={risk.id}>
-                <span className="lab-ladder-num" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="lab-trow-title">{risk.title}</h3>
-                <div>
-                  <p className="lab-body">{risk.description}</p>
-                  {(risk.readMoreUrl || risk.podcastUrl) && (
-                    <p className="lab-pub-links">
-                      {risk.readMoreUrl && (
-                        <a
-                          className="lab-link lab-link-sm"
-                          href={risk.readMoreUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {s.concreteRisks.readMoreLabel}
-                          <span aria-hidden="true">↗</span>
-                        </a>
-                      )}
-                      {risk.podcastUrl && (
-                        <a
-                          className="lab-link lab-link-sm"
-                          href={risk.podcastUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {s.concreteRisks.podcastLabel}
-                          <span aria-hidden="true">↗</span>
-                        </a>
-                      )}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
+      <section className="wrap section" id="evidence">
+        <div className="split">
+          <h2>{evidence.heading}</h2>
+          <p>{evidence.intro}</p>
         </div>
-      </section>
-
-      {/* Upside: the threads open out */}
-      <section className="lab-section">
-        <ThreadSet scene="fan" />
-        <div className="lab-wrap lab-upside">
-          <div className="lab-veil">
-            <h2 className="lab-h2">{s.upside.heading}</h2>
-            <p className="lab-lede">{s.upside.body}</p>
-          </div>
-          <div className="lab-upside-box" data-thread-box aria-hidden="true" />
+        <div className="mt-12">
+          <MetrChart {...evidence.chart} />
         </div>
-      </section>
-
-      {/* Self-study */}
-      <section className="lab-section lab-section-tight" id="study">
-        <div className="lab-wrap">
-          <header className="lab-section-head">
-            <h2 className="lab-h2">{page.studyTitle}</h2>
-            <p className="lab-section-desc">{study.description}</p>
-          </header>
-          <div className="lab-study">
-            <div>
-              {reading.map((group) => (
-                <div key={group.title} className="lab-team-group">
-                  <h3 className="lab-team-heading">{group.title}</h3>
-                  <ul className="lab-pubs">
-                    {group.items.map((item) => (
-                      <li key={item.url} className="lab-pub">
-                        <div className="lab-pub-meta">
-                          <span>{item.createdBy}</span>
-                          <span>{item.category}</span>
-                        </div>
-                        <div>
-                          <h4 className="lab-pub-title">
-                            <a
-                              className="lab-link"
-                              href={item.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {item.name}
-                              <span aria-hidden="true">↗</span>
-                            </a>
-                          </h4>
-                          <p className="lab-trow-desc">{item.description}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+        <div className="mt-10 grid gap-x-12 gap-y-5 md:grid-cols-3">
+          {evidence.explanation.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+        <dl className="ledger mt-14">
+          {evidence.stats.items.map((stat) => (
+            <div key={stat.value}>
+              <dt>
+                <span className="block text-ink">{stat.label}</span>
+                <span className="small mt-1 block">{stat.note}</span>
+              </dt>
+              <dd className="text-[clamp(1.9rem,2.7vw,2.6rem)]!">{stat.value}</dd>
             </div>
-            <aside>
-              <h3 className="lab-team-heading">{related.title}</h3>
-              <ul className="lab-related">
-                {relatedItems.map((item) => (
+          ))}
+        </dl>
+      </section>
+
+      <section className="wrap section" id="risks">
+        <div className="split">
+          <h2>{risks.heading}</h2>
+          <p>{risks.intro}</p>
+        </div>
+        <ul className="rows mt-12">
+          {risks.risks.map((risk) => (
+            <li key={risk.id} className="split">
+              <h3>{risk.title}</h3>
+              <div>
+                <p>{risk.description}</p>
+                <p className="actions mt-3">
+                  <SmartLink href={risk.readMoreUrl} locale={locale} className="link">
+                    {risks.readMoreLabel}
+                  </SmartLink>
+                  <SmartLink href={risk.podcastUrl} locale={locale} className="link">
+                    {risks.podcastLabel}
+                  </SmartLink>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={`section ${styles.upside}`}>
+        <Futures scene="upside" />
+        <div className="wrap">
+          <div className="split">
+            <h2>{upside.heading}</h2>
+            <p className="lede">{upside.body}</p>
+          </div>
+          <p className={styles.now}>
+            <SmartLink
+              href="/activities#courses"
+              locale={locale}
+              className="button"
+              data-futures-now
+              data-futures-lift
+            >
+              {dict.home.hero.seeCourses}
+            </SmartLink>
+          </p>
+        </div>
+      </section>
+
+      <section className="wrap section split" id="study">
+        <div className="prose">
+          <h2>{study.title}</h2>
+          <p>{study.description}</p>
+        </div>
+        <div>
+          {readings.map((group) => (
+            <div key={group.title} className="mb-12">
+              <h3>{group.title}</h3>
+              <ul className="rows mt-4">
+                {group.items.map((item) => (
                   <li key={item.url}>
-                    <SmartLink
-                      href={item.url}
-                      locale={currentLocale}
-                      className="lab-link"
-                    >
-                      {item.title}
-                      <span aria-hidden="true">
-                        {isExternal(item.url) ? "↗" : "→"}
-                      </span>
+                    <SmartLink href={item.url} locale={locale} className="link">
+                      {item.name}
                     </SmartLink>
-                    <p className="lab-trow-desc">{item.description}</p>
+                    <p className="small text-grey">
+                      {item.createdBy} · {item.category}
+                    </p>
+                    <p className="mt-1">{item.description}</p>
                   </li>
                 ))}
               </ul>
-            </aside>
-          </div>
+            </div>
+          ))}
+          <h3>{study.related.title}</h3>
+          <ul className="rows mt-4">
+            {study.related.items.map((item) => (
+              <li key={item.url}>
+                <SmartLink href={item.url} locale={locale} className="link">
+                  {item.title}
+                </SmartLink>
+                <p className="mt-1">{item.description}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* Next steps: the same ladder as the home page */}
-      <section className="lab-section lab-join">
-        <ThreadSet scene="knot" />
-        <div className="lab-wrap lab-join-grid">
-          <div className="lab-join-copy lab-veil">
-            <p className="lab-kicker">{lab.join.eyebrow}</p>
-            <h2 className="lab-h2">{page.nextTitle}</h2>
-            <p className="lab-section-desc">{lab.join.description}</p>
-            <ol className="lab-ladder">
-              {lab.join.steps.map((step, i) => (
-                <li key={step.link}>
-                  <span className="lab-ladder-num" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h3>{step.title}</h3>
-                    <p>{fillImpact(step.text, currentLocale)}</p>
-                  </div>
-                  <SmartLink
-                    href={step.link}
-                    locale={currentLocale}
-                    className={
-                      i === 0 ? "lab-button lab-button-sm" : "lab-link lab-link-sm"
-                    }
-                    data-thread-pulse
-                  >
-                    {step.cta}
-                    {i > 0 && (
-                      <span aria-hidden="true">
-                        {isExternal(step.link) ? "↗" : "→"}
-                      </span>
-                    )}
-                  </SmartLink>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="lab-join-knot" data-thread-box aria-hidden="true" />
-        </div>
+      <section className="wrap section split">
+        <h2>{t.next.title}</h2>
+        <ul className="rows">
+          {nextSteps.map((step) => (
+            <li key={step.href}>
+              <h3>{step.title}</h3>
+              <p className="mt-1">{fillImpact(step.text, locale)}</p>
+              <p className="mt-2">
+                <SmartLink href={step.href} locale={locale} className="link">
+                  {step.cta}
+                </SmartLink>
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
-
-      </main>
-      <SiteFooter locale={currentLocale} dict={dict} />
-    </div>
+    </>
   );
 }

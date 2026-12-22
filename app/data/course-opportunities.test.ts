@@ -7,10 +7,9 @@ import sitemap from "../sitemap";
 import { EITAN_BOOKING_URL } from "../constants/links";
 import { SEO_CONTENT } from "../utils/seo";
 import {
-  COURSE_OPPORTUNITY_CTA_LABELS,
   COURSE_OPPORTUNITY_IDS,
-  COURSE_OPPORTUNITY_STATUS_LABELS,
   getCourseOpportunities,
+  getCourseOpportunity,
   resolveApplyUrl,
 } from "./course-opportunities";
 
@@ -86,70 +85,22 @@ describe("BAISH course opportunities", () => {
     }
   });
 
-  test("supports separate status and CTA labels for EOI vs applications", () => {
-    expect(COURSE_OPPORTUNITY_STATUS_LABELS.en.eoi_open).toBe(
-      "Expression of interest open",
-    );
-    expect(COURSE_OPPORTUNITY_STATUS_LABELS.es.eoi_open).toBe("EOI abierta");
-    expect(COURSE_OPPORTUNITY_STATUS_LABELS.en.applications_open).toBe(
-      "Applications open",
-    );
-    expect(COURSE_OPPORTUNITY_STATUS_LABELS.es.applications_open).toBe(
-      "Inscripciones abiertas",
-    );
-    expect(COURSE_OPPORTUNITY_CTA_LABELS.en.eoi_open).toBe("Express interest");
-    expect(COURSE_OPPORTUNITY_CTA_LABELS.es.eoi_open).toBe("Expresá interés");
-    expect(COURSE_OPPORTUNITY_CTA_LABELS.en.applications_open).toBe("Apply");
-    expect(COURSE_OPPORTUNITY_CTA_LABELS.es.applications_open).toBe("Inscribite");
+  test("finds one course by its id", async () => {
+    for (const id of COURSE_OPPORTUNITY_IDS) {
+      expect((await getCourseOpportunity(id)).id).toBe(id);
+    }
   });
 
   test("keeps dictionaries, SEO, structured data, and sitemap aligned to current courses", () => {
-    expect(Object.keys(en.home.activities.items)).toEqual([
-      "technical-ai-safety-course",
-      "technical-ai-safety-project",
-      "frontier-ai-governance",
-      "agi-strategy",
-    ] satisfies typeof COURSE_OPPORTUNITY_IDS);
-    expect(Object.keys(es.home.activities.items)).toEqual([
-      "technical-ai-safety-course",
-      "technical-ai-safety-project",
-      "frontier-ai-governance",
-      "agi-strategy",
-    ] satisfies typeof COURSE_OPPORTUNITY_IDS);
-
-    expect(en.home.timeline.foundationsTitle).toBe("Technical AI Safety Course");
-    expect(en.home.timeline.replicateTitle).toBe("Technical AI Safety Project");
-    expect(en.home.timeline.publishTitle).toBe("Frontier AI Governance");
-    expect(es.home.timeline.foundationsTitle).toBe("Technical AI Safety Course");
-    expect(es.home.timeline.replicateTitle).toBe("Technical AI Safety Project");
-    expect(es.home.timeline.publishTitle).toBe("Frontier AI Governance");
-    expect(en.home.gettingStarted.steps[1].description).toContain(
-      "Technical AI Safety Course",
-    );
-    expect(en.home.gettingStarted.steps[2].description).toContain(
-      "Technical AI Safety Project",
-    );
-    expect(en.home.gettingStarted.steps[3].description).toContain(
-      "Frontier AI Governance",
-    );
-    expect(es.home.gettingStarted.steps[1].description).toContain(
-      "Technical AI Safety Course",
-    );
-    expect(es.home.gettingStarted.steps[2].description).toContain(
-      "Technical AI Safety Project",
-    );
-    expect(es.home.gettingStarted.steps[3].description).toContain(
-      "Frontier AI Governance",
-    );
-
-    expect(en.home.courseSpotlight.title).toBe("Technical AI Safety Course");
-    expect(en.home.courseSpotlight.applyUrl).toBe(
-      "https://safetytalent.org/org/baish/apply/ps71k4skpvx68ssb7c4shzxc2n82b6gj",
-    );
-    expect(es.home.courseSpotlight.title).toBe("Technical AI Safety Course");
-    expect(es.home.courseSpotlight.applyUrl).toBe(
-      "https://safetytalent.org/org/baish/apply/ps71k4skpvx68ssb7c4shzxc2n82b6gj",
-    );
+    for (const { courses, activities } of [en, es]) {
+      expect(Object.keys(courses.items)).toEqual([...COURSE_OPPORTUNITY_IDS]);
+      expect(activities.fundamentals.title).toBe(
+        courses.items["technical-ai-safety-course"].title,
+      );
+      expect(activities.workshop.title).toBe(
+        courses.items["technical-ai-safety-project"].title,
+      );
+    }
 
     expect(SEO_CONTENT.activities.en.description).toContain(
       "Technical AI Safety Course",

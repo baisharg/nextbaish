@@ -1,0 +1,12 @@
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 2.25rem;
+}
+
+.value {
+  margin-right: 0.2rem;
+  color: var(--color-ink);
+  font: 600 1.5rem/1.58 var(--font-serif);
+  letter-spacing: -0.01em;
+}
