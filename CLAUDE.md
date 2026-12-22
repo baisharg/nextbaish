@@ -69,7 +69,7 @@ goes inside. `/activities` is called "Programs" on the site.
 | `photos.ts` | Event photos | `photos[id]` (the alt text) |
 | `impact.ts` | Headline numbers | `impactLabels` |
 | `course-opportunities.ts` | Courses, their forms and status | `courses.items[id]` |
-| `luma.ts` | Events from the Luma calendar | `activities.events` |
+| `luma.ts`, `calendar-feed.ts` | Events from the Luma calendar | `activities.events` |
 
 Ids are typed from the English dictionary, so adding a person or photo without
 its copy fails the type check.
@@ -82,9 +82,9 @@ me", as a plain link. To see the open state locally, serve
 `[{"id":"technical-ai-safety-course","status":"applications_open"}]` and set the
 variable to its URL.
 
-**Events.** `LUMA_API_KEY` selects the official API; without it the public
-endpoint is used, which rate-limits (429) repeated builds. On any failure the
-list is empty and the page says nothing is scheduled.
+**Events.** `LUMA_API_KEY` selects Luma's official API. Without it the site
+reads the calendar's public feed, which has no covers or free spots. On any
+failure the list is empty and the page says nothing is scheduled.
 
 ## Design
 
