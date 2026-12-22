@@ -87,8 +87,7 @@ export async function LumaEvents({
                   </h3>
                   <p className="mt-1">
                     <time dateTime={event.startAt}>
-                      <strong>{day}</strong>
-                      {!event.allDay && `, ${time}`}
+                      <strong>{day}</strong>, {time}
                     </time>
                     {place && ` · ${place}`}
                   </p>

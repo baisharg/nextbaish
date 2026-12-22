@@ -18,7 +18,7 @@ No configuration is needed. Two optional variables go in `.env.local`:
 
 | Variable | What it does |
 |---|---|
-| `LUMA_API_KEY` | Reads events from Luma's official API, with covers and free spots, instead of its public feed |
+| `LUMA_API_KEY` | Reads events from Luma's official API instead of its public endpoint |
 | `BAISH_COURSE_OPPORTUNITIES_URL` | JSON that says which courses have applications open |
 
 ## Change it
