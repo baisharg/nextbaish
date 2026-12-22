@@ -1,4 +1,4 @@
-import { isTurning, makeLines, turnLine, type Line } from "./model";
+import { isTurning, makeLines, turnLine, type Line, type Place } from "./model";
 import { createPainter, type Painter } from "./paint";
 import { SCENES, type Box, type SceneName } from "./scenes";
 
@@ -18,6 +18,14 @@ function boxOf(element: Element, section: DOMRect): Box {
   const bottom = rect.bottom - section.top;
   return { top, bottom, right: rect.right - section.left, middle: (top + bottom) / 2 };
 }
+
+const samePlace = (a: Place, b: Place) =>
+  a.width === b.width &&
+  a.now.x === b.now.x &&
+  a.now.y === b.now.y &&
+  a.floor === b.floor &&
+  a.ceiling === b.ceiling &&
+  a.hold === b.hold;
 
 const pickSettled = (lines: Line[], to: 0 | 1, ms: number): Line | undefined => {
   const settled = lines.filter((l) => l.turn.to === to && !isTurning(l, ms - 900));
@@ -48,6 +56,7 @@ export function runFutures(
   const lines = makeLines(scene.count, scene.rising, scene.seed);
   const cleanup = new AbortController();
   let painter: Painter | null = null;
+  let place: Place | null = null;
   let turning: Line[] = [];
   let frame = 0;
   let lastSway = 0;
@@ -73,18 +82,19 @@ export function runFutures(
     turning = next;
   };
 
+  /** Measures the section, and starts the drawing over if anything moved */
   const fit = () => {
     const rect = section.getBoundingClientRect();
     const clear = section.querySelector("[data-futures-clear]");
-    painter = createPainter(
-      settledCanvas,
-      turningCanvas,
-      scene.place(
-        { width: Math.round(rect.width), height: Math.round(rect.height) },
-        boxOf(now, rect),
-        clear ? boxOf(clear, rect) : undefined,
-      ),
+    const measured = scene.place(
+      { width: Math.round(rect.width), height: Math.round(rect.height) },
+      boxOf(now, rect),
+      clear ? boxOf(clear, rect) : undefined,
     );
+    // Loading a page asks for this several times, mostly for nothing
+    if (place && samePlace(place, measured)) return;
+    place = measured;
+    painter = createPainter(settledCanvas, turningCanvas, place);
     draw(performance.now(), true);
   };
 
