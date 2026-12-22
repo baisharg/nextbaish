@@ -1,0 +1,7 @@
+/* paint.ts sets the top and height, to fit the drawing */
+.canvas {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
