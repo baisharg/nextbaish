@@ -23,7 +23,8 @@ function prepare(canvas: HTMLCanvasElement, place: Place): Context | null {
   const density = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(place.width * density);
   canvas.height = Math.round((bottom - top) * density);
-  canvas.style.top = `${top}px`;
+  // Not `top`: browsers count that as the layout shifting
+  canvas.style.transform = `translateY(${top}px)`;
   canvas.style.height = `${bottom - top}px`;
   context?.scale(density, density);
   context?.translate(0, -top);
