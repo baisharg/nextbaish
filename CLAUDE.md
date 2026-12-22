@@ -112,24 +112,20 @@ app/
 │   ├── header.tsx               # Main navigation
 │   ├── header.css               # Header-specific styles
 │   ├── mobile-menu.tsx          # Mobile navigation (portal-based)
-│   ├── footer.tsx               # Site footer
-│   ├── newsletter-signup.tsx    # Newsletter card linking to Substack
-│   ├── impact-stats.tsx         # Headline numbers (values from data/impact.ts)
+│   ├── footer.tsx               # Footer of the older pages (activities/*, privacy, workshop)
+│   ├── site-footer.tsx          # Footer of the main pages
+│   ├── title-band.tsx           # Opening band of the inner pages
+│   ├── course-announcement.tsx  # Bar shown while course applications are open
+│   ├── luma-events.tsx          # Upcoming and past events from Luma
+│   ├── member-card.tsx          # Team card that opens the bio in a dialog
+│   ├── story-list.tsx           # Member testimonials
+│   ├── smart-link.tsx           # Locale-aware link for internal and external hrefs
 │   ├── team-card.tsx            # Team avatar, text and bio cards
-│   ├── story-card.tsx           # Success story card
-│   ├── funder-card.tsx          # Funder card (About page)
-│   ├── external-link-icon.tsx   # Shared external-link icon
-│   ├── calendar-section.tsx     # lu.ma calendar embed (lazy loaded)
-│   ├── airtable-embed.tsx       # Airtable integration (IntersectionObserver lazy load)
-│   ├── research-filters.tsx     # Category filter buttons
-│   ├── faq-accordion.tsx        # Reusable accordion (dynamic import on contact page)
-│   ├── events-carousel.tsx      # Auto-scrolling gallery (dynamic import on activities)
 │   └── rum-monitor.tsx          # Real User Monitoring (Core Web Vitals)
 ├── hooks/
 │   ├── use-fade-in.ts           # Intersection observer hook
 │   ├── use-isomorphic-layout-effect.ts  # SSR-safe useLayoutEffect
 │   ├── use-lcp-complete.ts      # LCP detection hook
-│   └── use-local-storage.ts     # SSR-safe localStorage hook
 ├── utils/
 │   ├── locale.ts                # Locale utilities
 │   ├── thread-utils.ts          # Timeline animation utilities
@@ -257,39 +253,6 @@ Root Documentation:
 
 - **`Footer.tsx`** - Site footer with links and branding
 
-**Feature Components:**
-
-- **`NewsletterSignup.tsx`** - Newsletter card
-  - Links straight to the Substack subscribe page (`NEWSLETTER_SUBSCRIBE_URL`)
-  - Replaced the Supascribe embed, which stopped rendering on the free plan
-
-- **`CalendarSection.tsx`** - lu.ma calendar embed
-  - Lazy loading with IntersectionObserver (200px rootMargin)
-  - Calendar ID: `cal-0oFAsTn5vpwcAwb`
-  - Only loads when visible (performance optimization)
-
-- **`AirtableEmbed.tsx`** - Airtable embed wrapper
-  - Configurable: shareId, appId, tableId, viewId
-  - Loading state indicator
-  - Responsive dimensions
-
-- **`ResearchFilters.tsx`** - Category filter buttons
-  - Filter categories: all, interpretability, alignment, robustness, value-learning
-  - Active state styling with primary brand color
-  - Responsive button grid
-
-- **`FAQAccordion.tsx`** - Reusable accordion component
-  - Template variable replacement: `{resourcesLink}`, `{email}`
-  - Single open state (only one item expanded at a time)
-  - Locale-aware with `withLocale` utility
-
-- **`EventsCarousel.tsx`** - Infinite auto-scrolling carousel
-  - Image gallery with smooth scroll
-  - Triple-image pattern for seamless infinite loop
-  - Manual scroll controls (left/right buttons)
-  - Respects `prefers-reduced-motion`
-  - Auto-pause on hover
-
 ### Hooks
 
 - **`use-fade-in.ts`** - IntersectionObserver hook for fade-in animations
@@ -306,10 +269,6 @@ Root Documentation:
   - Returns boolean indicating LCP completion
   - Used to defer Timeline animation until after LCP
 
-- **`use-local-storage.ts`** - SSR-safe localStorage hook
-  - JSON serialization/deserialization
-  - Type-safe with TypeScript generics
-  - Used for resource completion tracking
 
 ### Utilities
 
@@ -632,11 +591,9 @@ Use with `.map()`:
 
 **Substack** - Newsletter subscription
 - Direct link to `https://baish.substack.com/subscribe`; no API call or embed
-- Integration: `NewsletterSignup.tsx` component
 
 **lu.ma Calendar** - Event calendar embed
 - Calendar ID: `cal-0oFAsTn5vpwcAwb`
-- Integration: `CalendarSection.tsx` component
 - Lazy loading with IntersectionObserver
 - Only loads when component is visible
 
@@ -730,16 +687,8 @@ Use with `.map()`:
 - **Key Learning**: View transitions are expensive - limit them to essential elements only
 
 **Lazy Loading Patterns**
-- **CalendarSection**: IntersectionObserver with 200px rootMargin
-  - Only loads lu.ma embed when component is near viewport
-- **EventsCarousel**: Respects `prefers-reduced-motion`
-  - Pauses auto-scroll on hover
 - **AirtableEmbed**: Shows loading state while iframe loads
 
-**localStorage Optimization**
-- Resources page tracks completion state in localStorage
-- SSR-safe implementation via `use-local-storage.ts` hook
-- JSON serialization for complex data structures
 
 #### Performance Testing
 
@@ -796,29 +745,6 @@ The guide includes:
 - Advanced per-word animation techniques
 - Performance considerations and debugging tips
 
-#### localStorage Persistence
-
-**Resources Completion Tracking:**
-- Resources page (`/[locale]/resources/page.tsx`) tracks which resources users have completed
-- Uses `use-local-storage.ts` hook for SSR-safe localStorage access
-- Persists array of completed resource IDs
-- Checkbox toggle to mark resources as complete
-
-Pattern:
-```tsx
-const [completedResources, setCompletedResources] = useLocalStorage<string[]>(
-  'completedResources',
-  []
-);
-
-const toggleCompletion = (id: string) => {
-  setCompletedResources(prev =>
-    prev.includes(id)
-      ? prev.filter(rid => rid !== id)
-      : [...prev, id]
-  );
-};
-```
 
 #### Footnotes System
 
@@ -867,7 +793,6 @@ Renders as: "Learn about AI safety^1 and interpretability^4." with superscript l
 **Component Patterns:**
 - Memoize expensive components with `React.memo()`
 - Use `useIsomorphicLayoutEffect` for DOM measurements
-- Use `useLocalStorage` for client-side persistence
 - Use `FadeInSection` for scroll-triggered animations
 - Use `AnimatedTitle` for page title animations (max 5 words)
 
@@ -912,7 +837,6 @@ grep -r "functionName" app/
 - Use `startVisible={true}` on above-fold `FadeInSection` components
 - Use `dynamic(() => import("..."))` for below-fold heavy components
 - Add `loading` prop to dynamic imports for skeleton states
-- Use IntersectionObserver for embeds (see `airtable-embed.tsx`)
 - Run `bun run analyze` to check bundle size
 - Test with Lighthouse after changes
 

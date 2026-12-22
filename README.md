@@ -135,42 +135,34 @@ app/
 │       └── es.json              # Spanish translations
 ├── api/
 │   └── analytics/web-vitals/route.ts  # Web vitals API endpoint
-├── components/                  # React components (37 files)
+├── components/                  # React components 
 │   ├── header.tsx / header.css  # Main navigation
 │   ├── mobile-menu.tsx          # Mobile navigation drawer
-│   ├── footer.tsx               # Site footer
+│   ├── footer.tsx               # Footer of the older pages (activities/*, privacy, workshop)
+│   ├── site-footer.tsx          # Footer of the main pages
+│   ├── title-band.tsx           # Opening band of the inner pages
+│   ├── course-announcement.tsx  # Bar shown while course applications are open
+│   ├── luma-events.tsx          # Upcoming and past events from Luma
+│   ├── member-card.tsx          # Team card that opens the bio in a dialog
+│   ├── story-list.tsx           # Member testimonials
+│   ├── smart-link.tsx           # Locale-aware link for internal and external hrefs
 │   ├── animated-title.tsx       # View transitions title (per-word)
 │   ├── transition-link.tsx      # View transitions link wrapper
 │   ├── fade-in-section.tsx      # Scroll-triggered fade-in
 │   ├── timeline-threads.tsx / .css  # Animated SVG background (60fps)
 │   ├── timeline-threads-loader.tsx  # LCP-deferred timeline loader
 │   ├── timeline-threads-with-controls.tsx
-│   ├── hero-timeline.tsx        # Hero section timeline
 │   ├── thread-control-panel.tsx / .css
-│   ├── newsletter-signup.tsx    # Newsletter card linking to Substack
-│   ├── impact-stats.tsx         # Headline numbers (values from data/impact.ts)
 │   ├── team-card.tsx            # Team avatar, text and bio cards
-│   ├── story-card.tsx           # Success story card
-│   ├── funder-card.tsx          # Funder card (About page)
-│   ├── external-link-icon.tsx   # Shared external-link icon
-│   ├── calendar-section.tsx     # lu.ma calendar embed (lazy)
-│   ├── airtable-embed.tsx       # Airtable integration (lazy)
-│   ├── events-carousel.tsx      # Auto-scrolling gallery
-│   ├── research-filters.tsx     # Category filter buttons
-│   ├── faq-accordion.tsx        # Accordion component
-│   ├── interactive-course-card.tsx  # Course card component
 │   ├── scroll-to-button.tsx     # Scroll-to-top button
-│   ├── survey-banner.tsx        # Survey promotion banner
 │   ├── json-ld.tsx              # Structured data (SEO)
 │   ├── deferred-analytics.tsx   # Deferred analytics loading
 │   ├── rum-monitor.tsx          # Real User Monitoring
-│   ├── lcp-debugger.tsx         # LCP debugging tool
 │   └── performance-monitor.tsx  # Performance monitoring
 ├── hooks/
 │   ├── use-fade-in.ts           # IntersectionObserver hook
 │   ├── use-isomorphic-layout-effect.ts  # SSR-safe useLayoutEffect
 │   ├── use-lcp-complete.ts      # LCP detection hook
-│   ├── use-local-storage.ts     # SSR-safe localStorage
 │   └── use-prefers-reduced-motion.ts  # Motion preference hook
 ├── data/
 │   ├── impact.ts                # Headline numbers + fillImpact() for dictionary placeholders

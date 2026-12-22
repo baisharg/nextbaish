@@ -3,10 +3,10 @@ import type { Dictionary } from "@/app/[locale]/dictionaries";
 import {
   getPastEvents,
   getUpcomingEvents,
-  LUMA_CALENDAR_URL,
   LUMA_GOOGLE_CALENDAR_URL,
   type LumaEvent,
 } from "@/app/data/luma";
+import { LUMA_CALENDAR_URL } from "@/app/constants/links";
 import type { AppLocale } from "@/i18n.config";
 
 const INTL_LOCALE: Record<AppLocale, string> = { en: "en-US", es: "es-AR" };
@@ -53,7 +53,7 @@ function Cover({ event, size }: { event: LumaEvent; size: number }) {
  * thread (a knot per event), with a strip of recent events below. With
  * nothing scheduled, it says so and offers the calendar subscription.
  */
-export async function LabEvents({
+export async function LumaEvents({
   locale,
   dict,
 }: {

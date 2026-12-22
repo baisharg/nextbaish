@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { LAB_ROUTES, SERVE_LAB_AT_MAIN_ROUTES } from "./app/lab-routes";
 const bundleAnalyzer = require("@next/bundle-analyzer");
 
 const withBundleAnalyzer = bundleAnalyzer({
@@ -8,19 +7,21 @@ const withBundleAnalyzer = bundleAnalyzer({
 const projectRoot = process.cwd();
 
 const nextConfig: NextConfig = {
-  // Redesign prototype routes (app/lab-routes.ts). beforeFiles, because
-  // app/[locale]/* would otherwise match first.
-  async rewrites() {
-    return {
-      beforeFiles: SERVE_LAB_AT_MAIN_ROUTES
-        ? LAB_ROUTES.map(([live, lab]) => ({
-            source: `/:locale(en|es)${live}`,
-            destination: `/:locale${lab}`,
-          }))
-        : [],
-      afterFiles: [],
-      fallback: [],
-    };
+  // The September 2026 prototype lived under /lab; keep links shared from it
+  // working.
+  async redirects() {
+    return [
+      {
+        source: "/:locale(en|es)/lab/programs",
+        destination: "/:locale/activities",
+        permanent: false,
+      },
+      {
+        source: "/:locale(en|es)/lab/:path*",
+        destination: "/:locale/:path*",
+        permanent: false,
+      },
+    ];
   },
 
   // Dev only: let Orca's per-worktree hosts (e.g. nextbaish.orca.localhost)

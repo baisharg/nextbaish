@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { TeamLinksRow } from "@/app/components/team-card";
+import { TeamLinksRow } from "./team-card";
 import { renderWithBioLinks } from "@/app/utils/footnotes";
 import { initials, type TeamMember } from "@/app/data/team";
 import { BioDialog } from "./bio-dialog";

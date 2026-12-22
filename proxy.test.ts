@@ -9,7 +9,7 @@ const matches = (url: string) => unstable_doesMiddlewareMatch({ config, url });
 describe("locale redirect proxy", () => {
   test("already localized pages bypass the proxy, including prefetches", () => {
     for (const locale of i18n.locales) {
-      for (const suffix of ["", "/", "/resources", "/lab/about?_rsc=abc"]) {
+      for (const suffix of ["", "/", "/resources", "/about?_rsc=abc"]) {
         expect(matches(`/${locale}${suffix}`)).toBe(false);
       }
     }

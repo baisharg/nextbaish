@@ -1,19 +1,29 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Footer from "@/app/components/footer";
-import { FadeInSection } from "@/app/components/fade-in-section";
-import { AnimatedTitle } from "@/app/components/animated-title";
 import { BreadcrumbJsonLd } from "@/app/components/json-ld";
-import { withLocale } from "@/app/utils/locale";
-import { InteractiveCourseCard } from "@/app/components/interactive-course-card";
-import { ConcreteRisks, type Risk } from "@/app/components/concrete-risks";
+import { ThreadPage } from "@/app/components/thread-page";
+import { ThreadSet } from "@/app/components/thread-set";
 import { MetrChart } from "@/app/components/metr-chart";
-import { AstnPromo } from "@/app/components/astn-promo";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import type { Risk } from "@/app/components/concrete-risks";
 import { getDictionary } from "../dictionaries";
-import { generatePageMetadata, SEO_CONTENT } from "@/app/utils/seo";
-import { isAppLocale, type AppLocale } from "@/i18n.config";
+import { fillImpact } from "@/app/data/impact";
+import type { AppLocale } from "@/i18n.config";
+import { isAppLocale } from "@/i18n.config";
+import { CourseAnnouncement } from "@/app/components/course-announcement";
+import { SiteFooter } from "@/app/components/site-footer";
+import { SmartLink, isExternal } from "@/app/components/smart-link";
+import { TitleBand } from "@/app/components/title-band";
+import { pageMetadata, PAGE_PATHS } from "@/app/utils/seo";
+import "@/app/site.css";
+
+type StudyItem = {
+  name: string;
+  description: string;
+  category: string;
+  createdBy: string;
+  url: string;
+};
+
+type Related = { title: string; description: string; url: string };
 
 export async function generateMetadata({
   params,
@@ -22,25 +32,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
-  const content = SEO_CONTENT.resources[currentLocale];
-
-  return generatePageMetadata({
-    title: content.title,
-    description: content.description,
-    path: "/resources",
-    locale: currentLocale,
-  });
+  return pageMetadata("resources", currentLocale);
 }
 
-type SelfStudyResourceItem = {
-  name: string;
-  description: string;
-  category: string;
-  createdBy: string;
-  url: string;
-};
-
-export default async function Resources({
+export default async function ResourcesPage({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -48,310 +43,253 @@ export default async function Resources({
   const { locale } = await params;
   const currentLocale: AppLocale = isAppLocale(locale) ? locale : "en";
   const dict = await getDictionary(currentLocale);
-  const evidence = dict.resources.sections.evidence;
-  const upside = dict.resources.sections.upside;
-  const fundamentalReadingItems = dict.resources.sections.selfStudy
-    .fundamentalReading.items as SelfStudyResourceItem[];
-  const standardCourseItems = dict.resources.sections.selfStudy.standardCourses
-    .items as SelfStudyResourceItem[];
+  const r = dict.resources;
+  const s = r.sections;
+  const lab = dict.lab;
+  const page = lab.resourcesPage;
+  const risks = s.concreteRisks.risks as Risk[];
+  const study = s.selfStudy;
+  const reading = [
+    { title: study.fundamentalReading.title, items: study.fundamentalReading.items as StudyItem[] },
+    { title: study.standardCourses.title, items: study.standardCourses.items as StudyItem[] },
+  ];
+  const related = study.relatedResources;
+  const relatedItems: Related[] = [
+    related.eventsTraining,
+    related.aiDigest,
+  ];
 
   return (
-    <div className="relative z-10 min-h-screen bg-transparent text-slate-900">
-      <BreadcrumbJsonLd
-        items={[
-          { name: dict.resources.breadcrumb.home, url: "" },
-          { name: dict.resources.breadcrumb.current, url: "/resources" },
-        ]}
+    <div className="lab">
+      <ThreadPage />
+      <CourseAnnouncement locale={currentLocale} dict={dict} />
+      <main>
+        <BreadcrumbJsonLd
+          items={[
+            { name: dict.resources.breadcrumb.home, url: "" },
+            { name: dict.resources.breadcrumb.current, url: PAGE_PATHS.resources },
+          ]}
+          locale={currentLocale}
+        />
+
+      <TitleBand
         locale={currentLocale}
+        homeLabel={lab.band.home}
+        eyebrow={r.hero.eyebrow}
+        title={r.title}
+        lede={<p>{r.description}</p>}
+        jumpLabel={lab.aboutPage.jump}
+        jumps={[
+          { href: "#evidence", label: page.jumpEvidence },
+          { href: "#risks", label: page.jumpRisks },
+          { href: "#study", label: page.jumpStudy },
+        ]}
       />
-      <main className="relative z-10 mx-auto flex min-h-screen max-w-6xl px-6 py-16 sm:px-10">
-        <div className="main-sections">
-        {/* Page Header */}
-        <FadeInSection variant="fade" as="section">
-          <section className="space-y-6">
-            <div className="text-sm text-slate-600">
-              <Link
-                href={withLocale(currentLocale, "/")}
-                className="hover:text-[var(--color-accent-primary)] transition"
-              >
-                {dict.resources.breadcrumb.home}
-              </Link>
-              {" / "}
-              <span className="text-slate-900">
-                {dict.resources.breadcrumb.current}
-              </span>
-            </div>
-            <div className="space-y-4">
-              <p className="eyebrow">{dict.resources.hero.eyebrow}</p>
-              <AnimatedTitle
-                text={dict.resources.title}
-                slug="resources"
-                className="text-4xl font-semibold text-slate-900 sm:text-5xl"
-                as="h1"
-              />
-              <p className="max-w-3xl text-lg text-slate-700">
-                {dict.resources.description}
-              </p>
-            </div>
-          </section>
-        </FadeInSection>
 
-        {/* Evidence: METR chart + explanation + stats */}
-        <FadeInSection variant="slide-up" delay={100} as="section">
-          <section className="space-y-6">
-            <div className="space-y-3">
-              <h2 className="text-3xl font-semibold text-slate-900">
-                {evidence.heading}
-              </h2>
-              <p className="max-w-3xl text-base text-slate-600">
-                {evidence.intro}
-              </p>
-            </div>
-
+      {/* Evidence: the METR chart carries this section, so no threads here */}
+      <section className="lab-section lab-section-tight" id="evidence">
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <h2 className="lab-h2">{s.evidence.heading}</h2>
+            <p className="lab-section-desc">{s.evidence.intro}</p>
+          </header>
+          <div className="lab-chart">
             <MetrChart
-              title={evidence.chart.title}
-              xAxisLabel={evidence.chart.xAxisLabel}
-              yAxisLabel={evidence.chart.yAxisLabel}
-              scaleToggle={evidence.chart.scaleToggle}
-              yAnchorLabels={evidence.chart.yAnchorLabels}
-              taskExamples={evidence.chart.taskExamples}
-              unreliableZoneCaption={evidence.chart.unreliableZoneCaption}
-              sourceLabel={evidence.chart.sourceLabel}
-              sourceUrl={evidence.chart.sourceUrl}
+              title={s.evidence.chart.title}
+              xAxisLabel={s.evidence.chart.xAxisLabel}
+              yAxisLabel={s.evidence.chart.yAxisLabel}
+              scaleToggle={s.evidence.chart.scaleToggle}
+              yAnchorLabels={s.evidence.chart.yAnchorLabels}
+              taskExamples={s.evidence.chart.taskExamples}
+              unreliableZoneCaption={s.evidence.chart.unreliableZoneCaption}
+              sourceLabel={s.evidence.chart.sourceLabel}
+              sourceUrl={s.evidence.chart.sourceUrl}
             />
-
-            <div className="max-w-3xl space-y-4">
-              {evidence.explanation.paragraphs.map((paragraph) => (
-                <p
-                  key={paragraph.slice(0, 32)}
-                  className="text-base leading-relaxed text-slate-700"
-                >
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              {evidence.stats.items.map((stat) => (
-                <div key={stat.value} className="card-glass space-y-2 p-5">
-                  <p
-                    className="text-[1.45rem] font-semibold leading-tight"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, var(--color-accent-primary), var(--color-accent-tertiary))",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                      backgroundClip: "text",
-                    }}
-                  >
-                    {stat.value}
-                  </p>
-                  <p className="text-sm font-medium text-slate-900">
-                    {stat.label}
-                  </p>
-                  <p className="text-sm text-slate-600">{stat.note}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        </FadeInSection>
-
-        {/* Concrete Risks Panel */}
-        <FadeInSection variant="slide-up" delay={150} as="section">
-          <ConcreteRisks
-            heading={dict.resources.sections.concreteRisks.heading}
-            intro={dict.resources.sections.concreteRisks.intro}
-            risks={dict.resources.sections.concreteRisks.risks as Risk[]}
-            readMoreLabel={dict.resources.sections.concreteRisks.readMoreLabel}
-            podcastLabel={dict.resources.sections.concreteRisks.podcastLabel}
-          />
-        </FadeInSection>
-
-        {/* Upside */}
-        <FadeInSection variant="slide-up" delay={175} as="section">
-          <section className="max-w-3xl space-y-3">
-            <h2 className="text-3xl font-semibold text-slate-900">
-              {upside.heading}
-            </h2>
-            <p className="text-base leading-relaxed text-slate-700">
-              {upside.body}
-            </p>
-          </section>
-        </FadeInSection>
-
-        {/* Self-Study Section */}
-        <FadeInSection variant="slide-up" delay={200} as="section">
-          <section className="space-y-6">
-            <div className="space-y-2">
-              <h2 className="text-3xl font-semibold text-slate-900">
-                {dict.resources.sections.selfStudy.title}
-              </h2>
-              <p className="text-sm text-slate-500">
-                {dict.resources.sections.selfStudy.lastUpdated}
-              </p>
-              <p className="text-lg text-slate-700">
-                {dict.resources.sections.selfStudy.description}
-              </p>
-            </div>
-
-            <div className="grid gap-6 lg:grid-cols-3">
-              {/* Main Content - 2 columns */}
-              <div className="lg:col-span-2 space-y-6">
-                {/* Fundamental Reading */}
-                <div className="space-y-4">
-                  <p className="text-sm font-semibold text-slate-600 uppercase tracking-wide">
-                    {dict.resources.sections.selfStudy.fundamentalReading.title}
-                  </p>
-                  {fundamentalReadingItems.map((item, idx) => (
-                    <InteractiveCourseCard
-                      key={idx}
-                      title={item.name}
-                      description={item.description}
-                      category={item.category}
-                      createdBy={item.createdBy}
-                      url={item.url}
-                      icon="book"
-                      accentColor="#9275E5"
-                    />
-                  ))}
-                </div>
-
-                {/* Standard Courses */}
-                <div className="space-y-4">
-                  <p className="text-sm font-semibold text-slate-600 uppercase tracking-wide">
-                    {dict.resources.sections.selfStudy.standardCourses.title}
-                  </p>
-                  {standardCourseItems.map((item, idx) => (
-                    <InteractiveCourseCard
-                      key={idx}
-                      title={item.name}
-                      description={item.description}
-                      category={item.category}
-                      createdBy={item.createdBy}
-                      url={item.url}
-                      icon="graduation"
-                      accentColor="#A8C5FF"
-                    />
-                  ))}
-                </div>
+          </div>
+          <div className="lab-prose lab-prose-wide">
+            {s.evidence.explanation.paragraphs.map((paragraph) => (
+              <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+            ))}
+          </div>
+          <dl className="lab-evidence-stats">
+            {s.evidence.stats.items.map((stat) => (
+              <div key={stat.value}>
+                <dd>{stat.value}</dd>
+                <dt>{stat.label}</dt>
+                <p>{stat.note}</p>
               </div>
-
-              {/* Sidebar - Related Resources */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-slate-900">
-                  {dict.resources.sections.selfStudy.relatedResources.title}
-                </h3>
-
-                {/* Events & Training */}
-                <a
-                  href={
-                    dict.resources.sections.selfStudy.relatedResources
-                      .eventsTraining.url
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-[var(--color-accent-primary)] hover:shadow-md"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-semibold text-slate-900">
-                        {
-                          dict.resources.sections.selfStudy.relatedResources
-                            .eventsTraining.title
-                        }
-                      </h4>
-                      <HugeiconsIcon
-                        icon={ArrowRight01Icon}
-                        size={16}
-                        className="text-slate-400"
-                      />
-                    </div>
-                    <p className="text-sm text-slate-600">
-                      {
-                        dict.resources.sections.selfStudy.relatedResources
-                          .eventsTraining.description
-                      }
-                    </p>
-                  </div>
-                </a>
-
-                {/* AI Digest */}
-                <a
-                  href={
-                    dict.resources.sections.selfStudy.relatedResources.aiDigest
-                      .url
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-[var(--color-accent-primary)] hover:shadow-md"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-semibold text-slate-900">
-                        {
-                          dict.resources.sections.selfStudy.relatedResources
-                            .aiDigest.title
-                        }
-                      </h4>
-                      <HugeiconsIcon
-                        icon={ArrowRight01Icon}
-                        size={16}
-                        className="text-slate-400"
-                      />
-                    </div>
-                    <p className="text-sm text-slate-600">
-                      {
-                        dict.resources.sections.selfStudy.relatedResources
-                          .aiDigest.description
-                      }
-                    </p>
-                  </div>
-                </a>
-
-                {/* Agentic Coding Workshop */}
-                <Link
-                  href={withLocale(
-                    currentLocale,
-                    dict.resources.sections.selfStudy.relatedResources
-                      .agenticCoding.url
-                  )}
-                  className="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-[var(--color-accent-primary)] hover:shadow-md"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-semibold text-slate-900">
-                        {
-                          dict.resources.sections.selfStudy.relatedResources
-                            .agenticCoding.title
-                        }
-                      </h4>
-                      <HugeiconsIcon
-                        icon={ArrowRight01Icon}
-                        size={16}
-                        className="text-slate-400"
-                      />
-                    </div>
-                    <p className="text-sm text-slate-600">
-                      {
-                        dict.resources.sections.selfStudy.relatedResources
-                          .agenticCoding.description
-                      }
-                    </p>
-                  </div>
-                </Link>
-              </div>
-            </div>
-          </section>
-        </FadeInSection>
-
-        {/* ASTN Promo */}
-        <FadeInSection variant="slide-up" delay={250} as="section">
-          <AstnPromo t={dict.home.astn} />
-        </FadeInSection>
+            ))}
+          </dl>
         </div>
-      </main>
+      </section>
 
-      <Footer locale={currentLocale} t={dict.footer} />
+      {/* Risks: every one visible, as labelled rows */}
+      <section className="lab-section lab-section-tight" id="risks">
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <h2 className="lab-h2">{s.concreteRisks.heading}</h2>
+            <p className="lab-section-desc">{s.concreteRisks.intro}</p>
+          </header>
+          <ol className="lab-risks">
+            {risks.map((risk, i) => (
+              <li key={risk.id}>
+                <span className="lab-ladder-num" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="lab-trow-title">{risk.title}</h3>
+                <div>
+                  <p className="lab-body">{risk.description}</p>
+                  {(risk.readMoreUrl || risk.podcastUrl) && (
+                    <p className="lab-pub-links">
+                      {risk.readMoreUrl && (
+                        <a
+                          className="lab-link lab-link-sm"
+                          href={risk.readMoreUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {s.concreteRisks.readMoreLabel}
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+                      {risk.podcastUrl && (
+                        <a
+                          className="lab-link lab-link-sm"
+                          href={risk.podcastUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {s.concreteRisks.podcastLabel}
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Upside: the threads open out */}
+      <section className="lab-section">
+        <ThreadSet scene="fan" />
+        <div className="lab-wrap lab-upside">
+          <div className="lab-veil">
+            <h2 className="lab-h2">{s.upside.heading}</h2>
+            <p className="lab-lede">{s.upside.body}</p>
+          </div>
+          <div className="lab-upside-box" data-thread-box aria-hidden="true" />
+        </div>
+      </section>
+
+      {/* Self-study */}
+      <section className="lab-section lab-section-tight" id="study">
+        <div className="lab-wrap">
+          <header className="lab-section-head">
+            <h2 className="lab-h2">{page.studyTitle}</h2>
+            <p className="lab-section-desc">{study.description}</p>
+          </header>
+          <div className="lab-study">
+            <div>
+              {reading.map((group) => (
+                <div key={group.title} className="lab-team-group">
+                  <h3 className="lab-team-heading">{group.title}</h3>
+                  <ul className="lab-pubs">
+                    {group.items.map((item) => (
+                      <li key={item.url} className="lab-pub">
+                        <div className="lab-pub-meta">
+                          <span>{item.createdBy}</span>
+                          <span>{item.category}</span>
+                        </div>
+                        <div>
+                          <h4 className="lab-pub-title">
+                            <a
+                              className="lab-link"
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {item.name}
+                              <span aria-hidden="true">↗</span>
+                            </a>
+                          </h4>
+                          <p className="lab-trow-desc">{item.description}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <aside>
+              <h3 className="lab-team-heading">{related.title}</h3>
+              <ul className="lab-related">
+                {relatedItems.map((item) => (
+                  <li key={item.url}>
+                    <SmartLink
+                      href={item.url}
+                      locale={currentLocale}
+                      className="lab-link"
+                    >
+                      {item.title}
+                      <span aria-hidden="true">
+                        {isExternal(item.url) ? "↗" : "→"}
+                      </span>
+                    </SmartLink>
+                    <p className="lab-trow-desc">{item.description}</p>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* Next steps: the same ladder as the home page */}
+      <section className="lab-section lab-join">
+        <ThreadSet scene="knot" />
+        <div className="lab-wrap lab-join-grid">
+          <div className="lab-join-copy lab-veil">
+            <p className="lab-kicker">{lab.join.eyebrow}</p>
+            <h2 className="lab-h2">{page.nextTitle}</h2>
+            <p className="lab-section-desc">{lab.join.description}</p>
+            <ol className="lab-ladder">
+              {lab.join.steps.map((step, i) => (
+                <li key={step.link}>
+                  <span className="lab-ladder-num" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p>{fillImpact(step.text, currentLocale)}</p>
+                  </div>
+                  <SmartLink
+                    href={step.link}
+                    locale={currentLocale}
+                    className={
+                      i === 0 ? "lab-button lab-button-sm" : "lab-link lab-link-sm"
+                    }
+                    data-thread-pulse
+                  >
+                    {step.cta}
+                    {i > 0 && (
+                      <span aria-hidden="true">
+                        {isExternal(step.link) ? "↗" : "→"}
+                      </span>
+                    )}
+                  </SmartLink>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="lab-join-knot" data-thread-box aria-hidden="true" />
+        </div>
+      </section>
+
+      </main>
+      <SiteFooter locale={currentLocale} dict={dict} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { TransitionLink } from "@/app/components/transition-link";
+import { TransitionLink } from "./transition-link";
 import { withLocale } from "@/app/utils/locale";
 import type { AppLocale } from "@/i18n.config";
 
